@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="東方筆記">
+<meta name="theme-color" content="#14181f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>東方筆記</title>
+<style>
+  :root {
+    --app-bg:#f2f3f5;--sheet-bg:#ffffff;--topbar-bg:#14181f;--btn-bg:#2a313d;--btn-fg:#cbd5e1;
+    --jump-bg:#1e242e;--jump-border:#3f4857;--jump-fg:#e2e8f0;--grid-border:#1a1a1a;
+    --sticky-border:#000000;--night-divider:#000000;--modal-bg:#ffffff;--modal-fg:#0f172a;
+    --modal-sub:#64748b;--modal-border:#e2e8f0;--pill-bg:#f1f5f9;--pill-fg:#1e293b;
+    --pill-active-bg:#2563eb;--pill-active-fg:#ffffff;--footer-fg:#64748b;
+    --card-bg:#ffffff;--card-border:#e2e8f0;--card-sub:#64748b;
+    --cell-font:13px;--sticky-font:12px;--hdr-font:14px;--cell-w:72px;--sticky-w:82px;--cell-h:26px;--cell-pad:3px 3px;
+  }
+  html[data-font="sm"]{--cell-font:11px;--sticky-font:10.5px;--hdr-font:12px;--cell-w:60px;--sticky-w:68px;--cell-h:22px;--cell-pad:2px 2px;}
+  html[data-font="md"]{--cell-font:13px;--sticky-font:12px;--hdr-font:14px;--cell-w:72px;--sticky-w:82px;--cell-h:26px;--cell-pad:3px 3px;}
+  html[data-font="lg"]{--cell-font:15px;--sticky-font:13.5px;--hdr-font:16px;--cell-w:86px;--sticky-w:96px;--cell-h:30px;--cell-pad:4px 4px;}
+  html[data-font="xl"]{--cell-font:17.5px;--sticky-font:15.5px;--hdr-font:18.5px;--cell-w:102px;--sticky-w:112px;--cell-h:35px;--cell-pad:5px 5px;}
+  html[data-theme="dark"]{
+    --app-bg:#0b0f17;--sheet-bg:#141a24;--topbar-bg:#0c1018;--btn-bg:#1e2633;--btn-fg:#94a3b8;
+    --jump-bg:#171e29;--jump-border:#334155;--jump-fg:#e2e8f0;--grid-border:#3b4659;
+    --sticky-border:#64748b;--night-divider:#f59e0b;--modal-bg:#161d29;--modal-fg:#f1f5f9;
+    --modal-sub:#94a3b8;--modal-border:#2a3446;--pill-bg:#232d3f;--pill-fg:#e2e8f0;
+    --pill-active-bg:#3b82f6;--pill-active-fg:#ffffff;--footer-fg:#94a3b8;
+    --card-bg:#161f2e;--card-border:#283449;--card-sub:#94a3b8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--app-bg);font-family:"SF Pro Rounded",ui-rounded,"Hiragino Maru Gothic ProN","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--modal-fg);height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;}
+  .hidden{display:none!important;}
+  /* Lock Screen */
+  .lock-screen{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 28%,#1c2536 0%,#0b0f17 75%);display:flex;align-items:center;justify-content:center;padding:20px;}
+  .lock-card{width:100%;max-width:364px;background:#141b29;border:1px solid #2a374f;border-radius:20px;padding:26px 22px 20px;color:#f8fafc;box-shadow:0 20px 52px rgba(0,0,0,.55);}
+  .lock-logo{width:72px;height:72px;border-radius:18px;object-fit:cover;display:block;margin:0 auto 14px;border:1.5px solid rgba(251,191,36,.45);box-shadow:0 6px 22px rgba(251,191,36,.18);background:#14181f;}
+  .lock-title{text-align:center;font-size:19px;font-weight:900;margin:0 0 6px;letter-spacing:.5px;}
+  .lock-sub{text-align:center;font-size:12.5px;color:#94a3b8;margin:0 0 18px;line-height:1.5;}
+  .pw-wrap{position:relative;margin-bottom:12px;}
+  .pw-input{width:100%;padding:12px 44px 12px 14px;border-radius:10px;border:1.5px solid #334155;background:#0b111d;color:#f8fafc;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:.4px;outline:none;}
+  .pw-input:focus{border-color:#f59e0b;}
+  .pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#94a3b8;font-size:16px;cursor:pointer;padding:6px;}
+  .remember-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1;margin-bottom:15px;user-select:none;cursor:pointer;}
+  .remember-row input{width:16px;height:16px;accent-color:#f59e0b;}
+  .unlock-btn{width:100%;border:none;border-radius:10px;padding:12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.4px;}
+  .unlock-btn:disabled{opacity:.55;cursor:wait;}
+  .lock-msg{min-height:20px;margin-top:10px;font-size:12.5px;font-weight:700;text-align:center;color:#f87171;line-height:1.4;}
+  .lock-msg.info{color:#38bdf8;}
+  .local-pick-wrap{margin-top:10px;text-align:center;}
+  .local-pick-btn{border:1px dashed #475569;background:transparent;color:#94a3b8;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;width:100%;}
+  .lock-foot{margin-top:14px;text-align:center;font-size:11px;color:#64748b;}
+  /* Main App */
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100vw;}
+  .topbar{background:var(--topbar-bg);color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:40;}
+  .bar-row{display:flex;align-items:center;gap:6px;}
+  .bar-row+.bar-row{margin-top:5px;}
+  .app-logo{width:32px;height:32px;border-radius:8px;object-fit:cover;border:1px solid rgba(251,191,36,.38);flex-shrink:0;background:#14181f;}
+  .seg{display:flex;gap:4px;flex:1;min-width:0;}
+  .btn{flex:1;border:none;border-radius:6px;padding:6px 2px;font-family:inherit;font-size:13.5px;font-weight:800;background:var(--btn-bg);color:var(--btn-fg);cursor:pointer;white-space:nowrap;}
+  .btn.active-day{background:#38bdf8;color:#0b1120;}
+  .route-main-btn{flex:1;min-width:0;border:1px solid #475569;background:#232d3d;color:#f8fafc;border-radius:8px;padding:4px 9px;height:32px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:5px;white-space:nowrap;overflow:hidden;}
+  .route-main-btn.has-hl{background:#1d4ed8;border-color:#60a5fa;color:#fff;}
+  .route-main-left{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;}
+  .route-badge{background:#f59e0b;color:#111;border-radius:5px;padding:2px 6px;font-size:13.5px;font-weight:900;letter-spacing:.3px;flex-shrink:0;}
+  .route-main-btn.has-hl .route-badge{background:#facc15;color:#111;}
+  .duty-tag{background:rgba(255,255,255,.2);color:#fff;border-radius:5px;padding:2px 6px;font-size:12px;font-weight:800;flex-shrink:0;}
+  .route-btn-txt{font-size:12.5px;font-weight:800;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;}
+  .route-main-btn.has-hl .route-btn-txt{color:#dbeafe;}
+  .mode-btn{border:1px solid #f59e0b;background:rgba(245,158,11,.16);color:#fde68a;border-radius:7px;height:32px;padding:0 9px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0;}
+  .mode-btn.is-focus{background:#f59e0b;color:#111;}
+  .icon-btn{border:1px solid var(--jump-border);background:var(--jump-bg);color:var(--jump-fg);border-radius:7px;width:34px;height:32px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;flex-shrink:0;}
+  .status-bar{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;}
+  .status-item{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .dot-route{background:#38bdf8;}
+  .dot-app{background:#4ade80;}
+  .status-val{color:#f8fafc;font-weight:800;}
+  .day-alert{margin-top:5px;padding:5px 8px;border-radius:7px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#fde68a;}
+  .day-alert-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .day-alert-acts{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+  .day-switch-btn{border:none;border-radius:5px;padding:4px 9px;background:#f59e0b;color:#111;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;}
+  .day-dismiss-btn{border:none;background:transparent;color:#cbd5e1;font-size:14px;font-weight:800;cursor:pointer;padding:2px 4px;line-height:1;}
+  /* Table View + Sticky Duty Headers + Clickable Handover Cells */
+  .sheet-wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--sheet-bg);position:relative;}
+  table.roster{border-collapse:separate;border-spacing:0;table-layout:fixed;background:var(--sheet-bg);margin:0;}
+  table.roster td{border-right:1.5px solid var(--grid-border);border-bottom:1.5px solid var(--grid-border);text-align:center;vertical-align:middle;padding:var(--cell-pad);font-family:"SF Pro Rounded",ui-rounded,"Hiragino Maru Gothic ProN","PingFang HK","Noto Sans TC","Heiti TC","Microsoft JhengHei",sans-serif;font-size:var(--cell-font);line-height:1.16;font-weight:900;-webkit-text-stroke:0.25px currentColor;letter-spacing:.2px;white-space:pre-line;word-break:keep-all;width:var(--cell-w);min-width:var(--cell-w);height:var(--cell-h);font-variant-numeric:tabular-nums;position:relative;}
+  table.roster td.col-sticky{position:sticky;left:0;z-index:20;width:var(--sticky-w);min-width:var(--sticky-w);max-width:var(--sticky-w);border-right:2px solid var(--sticky-border);font-weight:800;font-size:var(--sticky-font);}
+  table.roster td.sticky-early-hdr{position:sticky;top:0;z-index:12;}
+  table.roster td.sticky-early-hdr.col-sticky{z-index:25;}
+  table.roster td.sticky-late-hdr{position:sticky;top:0;z-index:13;}
+  table.roster td.sticky-late-hdr.col-sticky{z-index:26;}
+  table.roster td.duty-hdr{cursor:pointer;font-size:var(--hdr-font);font-weight:900;letter-spacing:.4px;user-select:none;}
+  table.roster td.duty-hdr.hl-hdr{outline:2px solid #facc15;outline-offset:-2px;background:#1d4ed8!important;color:#fff!important;}
+  table.roster td.hl-col{box-shadow:inset 2px 0 0 #2563eb,inset -2px 0 0 #2563eb;}
+  table.roster td.dim-col{opacity:.36;}
+  table.roster tr.night-start td{border-top:3px solid var(--night-divider);}
+  table.roster td.ho-cell{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;}
+  table.roster td.ho-cell::after{content:"⇄";position:absolute;top:1px;right:2px;font-size:9px;line-height:1;opacity:.75;-webkit-text-stroke:0;}
+  .footer-note{padding:9px 10px calc(28px + env(safe-area-inset-bottom,0px));font-size:11px;font-weight:700;color:var(--footer-fg);background:var(--sheet-bg);}
+  /* Focus Single-Duty Vertical Timeline View */
+  .focus-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--app-bg);padding:12px 12px calc(32px + env(safe-area-inset-bottom,0px));}
+  .focus-inner{max-width:520px;margin:0 auto;}
+  .focus-hero{background:linear-gradient(135deg,#182234,#0f172a);color:#f8fafc;border:1px solid #2b3a55;border-radius:14px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+  .focus-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+  .focus-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .f-badge-rt{background:#f59e0b;color:#111;border-radius:6px;padding:3px 9px;font-size:16px;font-weight:900;}
+  .f-badge-dt{background:#2563eb;color:#fff;border-radius:6px;padding:3px 9px;font-size:15px;font-weight:900;}
+  .f-badge-dep{background:rgba(255,255,255,.12);color:#cbd5e1;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800;}
+  .focus-hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:9px 10px;}
+  .fh-k{font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:2px;}
+  .fh-v{font-size:15.5px;color:#fff;font-weight:900;font-variant-numeric:tabular-nums;word-break:break-word;}
+  .fh-v.hi{color:#fde047;}
+  .ho-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .ho-chip{border:none;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-align:left;line-height:1.25;max-width:100%;}
+  .ho-chip.give{background:rgba(245,158,11,.2);color:#b45309;border:1px solid rgba(245,158,11,.55);}
+  html[data-theme="dark"] .ho-chip.give{background:rgba(245,158,11,.22);color:#fde68a;border-color:rgba(245,158,11,.5);}
+  .ho-chip.take{background:rgba(37,99,235,.14);color:#1d4ed8;border:1px solid rgba(59,130,246,.45);}
+  html[data-theme="dark"] .ho-chip.take{background:rgba(59,130,246,.22);color:#93c5fd;border-color:rgba(59,130,246,.5);}
+  .focus-hero .ho-chip.take{background:rgba(56,189,248,.18);color:#bae6fd;border:1px solid rgba(56,189,248,.45);width:100%;justify-content:space-between;padding:8px 11px;}
+  .tl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .tl-card{background:var(--card-bg);border:1px solid var(--card-border);border-left:5px solid #3b82f6;border-radius:11px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+  .tl-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .tl-card.kind-meal{border-left-color:#ef4444;background:rgba(239,68,68,.07);}
+  .tl-card.kind-dead{border-left-color:#16a34a;background:rgba(22,163,74,.08);}
+  .tl-card.kind-rest{border-left-color:#f59e0b;background:rgba(245,158,11,.1);}
+  .tl-card.kind-split{border-left-color:#8b5cf6;background:rgba(139,92,246,.1);}
+  .tl-card.kind-info{border-left-color:#0284c7;background:rgba(2,132,199,.08);}
+  .tl-left{min-width:0;flex:1;}
+  .tl-loc{display:inline-block;font-size:11.5px;font-weight:800;color:var(--card-sub);background:var(--pill-bg);padding:2px 7px;border-radius:5px;margin-bottom:4px;}
+  .tl-main{font-size:16px;font-weight:900;line-height:1.3;white-space:pre-line;font-variant-numeric:tabular-nums;color:var(--modal-fg);}
+  .tl-pill-badge{border-radius:7px;padding:4px 8px;font-size:12px;font-weight:900;white-space:nowrap;flex-shrink:0;border:1px solid rgba(0,0,0,.12);}
+  .focus-summary{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111;border-radius:13px;padding:12px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;box-shadow:0 4px 12px rgba(245,158,11,.25);margin-bottom:10px;}
+  .fs-k{font-size:11px;font-weight:800;opacity:.78;margin-bottom:2px;}
+  .fs-v{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;}
+  .end-ho-bar{width:100%;margin-bottom:12px;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(245,158,11,.6);background:rgba(245,158,11,.15);color:var(--modal-fg);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;}
+  .focus-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .focus-act-btn{border:1px solid var(--modal-border);background:var(--card-bg);color:var(--modal-fg);border-radius:10px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
+  /* Handover Popup Cards */
+  .ho-sec{border:1px solid var(--modal-border);border-radius:12px;padding:12px;margin-bottom:11px;background:var(--pill-bg);}
+  .ho-sec:last-child{margin-bottom:0;}
+  .ho-sec.give-sec{border-left:4px solid #f59e0b;}
+  .ho-sec.take-sec{border-left:4px solid #2563eb;}
+  .ho-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .ho-sec-title{font-size:13.5px;font-weight:900;color:var(--modal-fg);}
+  .ho-veh-tag{background:#1e293b;color:#fde047;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:900;}
+  .ho-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  .ho-kv-box{background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:8px;padding:7px 9px;}
+  .ho-k{font-size:11px;font-weight:700;color:var(--modal-sub);margin-bottom:2px;}
+  .ho-v{font-size:14.5px;font-weight:900;color:var(--modal-fg);font-variant-numeric:tabular-nums;word-break:break-word;}
+  .ho-v.big-time{font-size:16.5px;color:#2563eb;}
+  html[data-theme="dark"] .ho-v.big-time{color:#38bdf8;}
+  .ho-v.big-give{font-size:16.5px;color:#d97706;}
+  html[data-theme="dark"] .ho-v.big-give{color:#fbbf24;}
+  .ho-note{font-size:12px;color:var(--modal-sub);line-height:1.45;margin-bottom:8px;}
+  .ho-jump-btn{width:100%;border:none;border-radius:8px;padding:9px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  /* Floating Update Prompt Banner (non-disruptive) */
+  .update-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;background:#0f172a;color:#f8fafc;border:1.5px solid #38bdf8;border-radius:13px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:260;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .upd-txt{font-size:13px;font-weight:800;line-height:1.35;}
+  .upd-txt small{display:block;font-size:11px;font-weight:600;color:#94a3b8;}
+  .upd-acts{display:flex;gap:6px;flex-shrink:0;}
+  .upd-now{border:none;border-radius:8px;padding:7px 12px;background:#38bdf8;color:#0b1120;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
+  .upd-later{border:1px solid #475569;border-radius:8px;padding:7px 10px;background:transparent;color:#cbd5e1;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;}
+  /* Modals */
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+  .backdrop.open{display:flex;}
+  .backdrop.center-modal{align-items:center;padding:18px;z-index:250;}
+  @media(min-width:600px){.backdrop{align-items:center;}}
+  .modal-card{background:var(--modal-bg);color:var(--modal-fg);width:100%;max-width:450px;max-height:86vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.38);}
+  .center-modal .modal-card{border-radius:16px;max-width:420px;}
+  @media(min-width:600px){.modal-card{border-radius:14px;}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid var(--modal-border);flex-shrink:0;}
+  .modal-title{font-size:15.5px;font-weight:800;}
+  .modal-close{border:none;background:var(--pill-bg);color:var(--pill-fg);width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .modal-body{padding:13px 15px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;}
+  .route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px;}
+  .route-pill{border:1.5px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:9px;height:38px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.3px;}
+  .route-pill.active{background:#f59e0b;border-color:#f59e0b;color:#111;}
+  .modal-day-row{display:flex;align-items:center;gap:6px;margin-bottom:11px;}
+  .modal-day-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1;}
+  .modal-day-pill{border:1px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:7px;padding:6px 2px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+  .modal-day-pill.active{background:#38bdf8;border-color:#38bdf8;color:#0b1120;}
+  .modal-eff{font-size:11px;font-weight:700;color:var(--modal-sub);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .modal-divider{height:1px;background:var(--modal-border);margin:2px 0 11px;}
+  .shift-jump-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+  .shift-jump-btn{border:1px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:9px;padding:9px 6px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+  .duty-sec-title{font-size:12px;font-weight:800;color:var(--modal-sub);margin:0 0 7px;}
+  .duty-sec-title+.duty-grid{margin-bottom:13px;}
+  .duty-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .duty-pill{border:1px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:8px;height:35px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .duty-pill.active{background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:var(--pill-active-bg);}
+  .clear-btn{width:100%;margin-top:4px;padding:9px;border:1px solid var(--modal-border);background:transparent;color:var(--modal-fg);border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .set-group{margin-bottom:14px;}
+  .set-label{font-size:13px;font-weight:800;color:var(--modal-sub);margin-bottom:7px;}
+  .set-seg{display:grid;gap:6px;}
+  .set-seg.cols-4{grid-template-columns:repeat(4,1fr);}
+  .set-seg.cols-3{grid-template-columns:repeat(3,1fr);}
+  .set-seg.cols-2{grid-template-columns:repeat(2,1fr);}
+  .set-opt{border:1px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:8px;padding:9px 4px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:center;}
+  .set-opt.active{background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:var(--pill-active-bg);}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--pill-bg);margin-bottom:14px;cursor:pointer;user-select:none;}
+  .toggle-txt strong{display:block;font-size:13px;color:var(--modal-fg);}
+  .toggle-txt span{font-size:11.5px;color:var(--modal-sub);}
+  .toggle-chk{width:20px;height:20px;accent-color:#2563eb;flex-shrink:0;cursor:pointer;}
+  .cl-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--pill-bg);}
+  .cl-head{font-size:12.5px;font-weight:800;color:var(--modal-sub);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+  .cl-entry{padding:7px 0;border-top:1px solid var(--modal-border);font-size:12px;line-height:1.5;}
+  .cl-entry:first-of-type{border-top:none;padding-top:0;}
+  .cl-ver{font-weight:900;color:var(--modal-fg);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between;}
+  .cl-date{font-size:11px;font-weight:700;color:var(--modal-sub);font-variant-numeric:tabular-nums;}
+  .cl-ul{margin:3px 0 0;padding-left:16px;color:var(--modal-fg);}
+  .cl-ul li{margin-bottom:2px;}
+  .cl-more-btn{width:100%;margin-top:6px;padding:6px;border:1px solid var(--modal-border);background:var(--modal-bg);color:var(--modal-sub);border-radius:7px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;}
+  .wn-badge{display:inline-block;background:#2563eb;color:#fff;font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;margin-bottom:8px;}
+  .ver-box{margin-top:8px;padding:11px 12px;border-radius:10px;background:var(--pill-bg);font-size:12px;color:var(--modal-sub);line-height:1.5;display:flex;align-items:center;gap:11px;}
+  .ver-logo{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid rgba(251,191,36,.35);background:#14181f;}
+  .ver-info{flex:1;min-width:0;}
+  .ver-info strong{color:var(--modal-fg);}
+  .ver-check-btn{border:1px solid var(--modal-border);background:var(--modal-bg);color:var(--modal-fg);border-radius:7px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+  .sub-action-btn{width:100%;margin-top:9px;padding:9px;border:1px solid var(--modal-border);background:var(--pill-bg);color:var(--pill-fg);border-radius:9px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .cache-btn{width:100%;margin-top:9px;padding:9px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1);color:#0284c7;border-radius:9px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  html[data-theme="dark"] .cache-btn{color:#38bdf8;}
+  .danger-btn{width:100%;margin-top:8px;padding:10px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#ef4444;border-radius:9px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+  .disc-list{margin:0 0 16px;padding-left:18px;font-size:13px;line-height:1.65;color:var(--modal-fg);}
+  .disc-list li{margin-bottom:8px;}
+  .disc-agree-btn{width:100%;border:none;border-radius:10px;padding:12px;background:#2563eb;color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;}
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.94);color:#f8fafc;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:800;z-index:350;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- Lock Screen -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <img class="lock-logo" src="data:image/jpeg;base64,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" alt="東方筆記">
+    <h1 class="lock-title">東方筆記</h1>
+    <p class="lock-sub">資料已使用 AES-256-GCM 加密保護<br>請輸入 20 位通行碼以解鎖及同步最新資料</p>
+    <div class="pw-wrap">
+      <input class="pw-input" id="pwInput" type="password" inputmode="text" autocomplete="current-password" spellcheck="false" autocapitalize="off" placeholder="貼上或輸入通行碼..." />
+      <button class="pw-eye" id="btnTogglePw" type="button" aria-label="顯示通行碼">👁️</button>
+    </div>
+    <label class="remember-row">
+      <input type="checkbox" id="chkRemember" checked />
+      <span>記住通行碼（日後開 App 自動解鎖及同步更新）</span>
+    </label>
+    <button class="unlock-btn" id="btnUnlock" type="button">解鎖進入</button>
+    <div class="lock-msg" id="lockMsg"></div>
+    <div class="local-pick-wrap hidden" id="localPickWrap">
+      <input type="file" id="localEncInput" accept=".json" class="hidden" />
+      <button class="local-pick-btn" id="btnLocalEnc" type="button">📂 單機測試：揀選 data.enc.json</button>
+    </div>
+    <div class="lock-foot">東方筆記 v2.2.4・AES-256 端對端解密</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app hidden" id="appRoot">
+  <header class="topbar">
+    <div class="bar-row">
+      <img class="app-logo" src="data:image/jpeg;base64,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" alt="東方筆記">
+      <button class="route-main-btn" id="btnRoutePick">
+        <span class="route-main-left">
+          <span class="route-badge" id="curRouteBadge">--</span>
+          <span class="duty-tag" id="curDutyTag" style="display:none;"></span>
+          <span class="route-btn-txt" id="routeBtnLabel">改路線</span>
+        </span>
+        <span>▾</span>
+      </button>
+      <button class="mode-btn hidden" id="btnModeToggle" type="button">📋 精簡</button>
+      <button class="icon-btn" id="btnSettings" aria-label="設定">⚙️</button>
+    </div>
+    <div class="bar-row">
+      <div class="seg" id="dayBtns">
+        <button class="btn" data-day="MF" data-i18n="dayMF">一至五</button>
+        <button class="btn" data-day="SAT" data-i18n="daySAT">星期六</button>
+        <button class="btn" data-day="SUN" data-i18n="daySUN">假日</button>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-item"><span class="status-dot dot-route"></span><span id="routeDateLabel">現有路線：</span><span class="status-val" id="effLabel">--</span></div>
+      <div class="status-item"><span class="status-dot dot-app"></span><span id="appDateLabel">程式更新：</span><span class="status-val" id="appUpdatedVal">20-12-2026</span></div>
+    </div>
+    <div class="day-alert hidden" id="dayAlert">
+      <span class="day-alert-txt" id="dayAlertTxt">⚠️ 今日係假日</span>
+      <div class="day-alert-acts">
+        <button class="day-switch-btn" id="btnSwitchToday" type="button">切換</button>
+        <button class="day-dismiss-btn" id="btnDismissDay" type="button" aria-label="關閉">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sheet-wrap" id="sheetWrap">
+    <table class="roster" id="rosterTable"></table>
+    <div class="footer-note" id="footerNote">＊本筆記只作參考之用，一切以官方系統及當值主管最新指示為準。</div>
+  </main>
+
+  <section class="focus-wrap hidden" id="focusWrap">
+    <div class="focus-inner" id="focusInner"></div>
+  </section>
+</div>
+
+<!-- Floating Non-Disruptive Update Banner -->
+<div class="update-bar hidden" id="updateBar">
+  <div class="upd-txt" id="updBarTxt">🔔 發現新版本<small>點擊立即更新，唔會清除通行碼</small></div>
+  <div class="upd-acts">
+    <button class="upd-now" id="btnApplyUpdate" type="button" data-i18n="updNow">立即更新</button>
+    <button class="upd-later" id="btnLaterUpdate" type="button" data-i18n="updLater">稍後</button>
+  </div>
+</div>
+
+<!-- Route & Duty Picker Modal -->
+<div class="backdrop" id="routeBackdrop"><div class="modal-card"><div class="modal-head"><div class="modal-title" id="routeModalTitle">改路線</div><button class="modal-close" id="closeRouteModal">✕</button></div><div class="modal-body" id="routeModalBody"></div></div></div>
+
+<!-- Handover Detail Modal (Forward + Reverse) -->
+<div class="backdrop center-modal" id="hoBackdrop"><div class="modal-card"><div class="modal-head"><div class="modal-title" id="hoModalTitle">⇄ 交接車資訊</div><button class="modal-close" id="closeHoModal">✕</button></div><div class="modal-body" id="hoModalBody"></div></div></div>
+
+<!-- Settings Modal -->
+<div class="backdrop" id="setBackdrop"><div class="modal-card"><div class="modal-head"><div class="modal-title" data-i18n="settingsTitle">設定</div><button class="modal-close" id="closeSetModal">✕</button></div><div class="modal-body">
+  <div class="set-group"><div class="set-label" data-i18n="fontSize">字體大小</div><div class="set-seg cols-4" id="fontOpts"><button class="set-opt" data-font="sm" data-i18n="fSm">小</button><button class="set-opt" data-font="md" data-i18n="fMd">中</button><button class="set-opt" data-font="lg" data-i18n="fLg">大</button><button class="set-opt" data-font="xl" data-i18n="fXl">特大</button></div></div>
+  <div class="set-group"><div class="set-label" data-i18n="langLabel">顯示語言</div><div class="set-seg cols-2" id="langOpts"><button class="set-opt" data-lang="zh-HK">繁體</button><button class="set-opt" data-lang="zh-CN">简体</button></div></div>
+  <div class="set-group"><div class="set-label" data-i18n="themeLabel">外觀主題</div><div class="set-seg cols-3" id="themeOpts"><button class="set-opt" data-theme="light" data-i18n="tLight">明亮版</button><button class="set-opt" data-theme="dark" data-i18n="tDark">黑暗版</button><button class="set-opt" data-theme="auto" data-i18n="tAuto">跟隨系統</button></div></div>
+  <label class="toggle-row">
+    <div class="toggle-txt">
+      <strong data-i18n="autoDayTitle">每次開 App 自動跳去今日日別</strong>
+      <span data-i18n="autoDaySub">關閉時會保留上次睇緊嘅日別，並於唔夾時彈出提示</span>
+    </div>
+    <input class="toggle-chk" type="checkbox" id="chkAutoDay" />
+  </label>
+  <div class="ver-box">
+    <img class="ver-logo" src="data:image/jpeg;base64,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" alt="東方筆記">
+    <div class="ver-info">
+      <strong id="verText">東方筆記 v2.2.4</strong><br>
+      <span id="verDateText">程式更新：20-12-2026</span>
+    </div>
+    <button class="ver-check-btn" id="btnManualCheck" data-i18n="checkNow">檢查更新</button>
+  </div>
+  <div class="cl-box" id="changelogBox">
+    <div class="cl-head"><span data-i18n="clTitle">📝 最近更新紀錄</span></div>
+    <div id="changelogList"></div>
+  </div>
+  <button class="cache-btn" id="btnForceCache" data-i18n="forceCache">🔄 強制重整快取（保留密碼與設定）</button>
+  <button class="sub-action-btn" id="btnShowDisc" data-i18n="viewDisc">📄 查看使用須知及免責聲明</button>
+  <button class="danger-btn" id="btnLockLogout" data-i18n="lockLogout">🔒 鎖定並清除本機通行碼</button>
+</div></div></div>
+
+<!-- First-time Disclaimer Modal -->
+<div class="backdrop center-modal" id="discBackdrop"><div class="modal-card"><div class="modal-head"><div class="modal-title" data-i18n="discTitle">使用須知及免責聲明</div></div><div class="modal-body">
+  <ol class="disc-list" id="discList"></ol>
+  <button class="disc-agree-btn" id="btnAgreeDisc" data-i18n="discAgree">我已閱讀、明白並同意以上條款</button>
+</div></div></div>
+
+<!-- What's New Modal -->
+<div class="backdrop center-modal" id="wnBackdrop"><div class="modal-card"><div class="modal-head"><div class="modal-title" data-i18n="wnTitle">🔔 最新更新通知</div></div><div class="modal-body">
+  <div class="wn-badge" id="wnBadge">v2.2.4</div>
+  <div id="wnContent"></div>
+  <button class="disc-agree-btn" id="btnCloseWn" style="margin-top:14px;" data-i18n="wnAck">知道了，開始使用</button>
+</div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_VERSION="2.2.4";
+const APP_UPDATED_DEFAULT="20-12-2026";
+const REMOTE_BASE="https://buslo4.github.io/e-memo";
+const DATA_URL=REMOTE_BASE+"/data.enc.json";
+const LOCAL_DATA_URL="./data.enc.json";
+const VERSION_URL=REMOTE_BASE+"/version.json";
+const LOCAL_VERSION_URL="./version.json";
+const JIE_RE=/接([A-Za-z0-9\-]+)車/;
+const TIME_RE=/(\d{2}):(\d{2})/;
+
+const I18N={
+  "zh-HK":{
+    appTitle:"東方筆記",dayMF:"一至五",daySAT:"星期六",daySUN:"假日",changeRoute:"改路線",earlyShort:"早",lateShort:"夜",splitShort:"蛇車",effSuffix:"生效",
+    routeDatePrefix:"現有路線：",appDatePrefix:"程式更新：",modeFocus:"📋 精簡",modeTable:"📊 全表",
+    dayWarnTpl:"⚠️ 今日係{T}（正睇緊{C}）",switchToToday:"切去{T}",
+    jumpEarlyAll:"☀️ 睇全表早更",jumpLateAll:"🌙 睇全表夜更",
+    footerNote:"＊本筆記純作個人參考，一切以官方系統及當值主管最新指示為準。點中途「⇄」標記格或精簡模式中途交接掣可即查前／後手交車時間。",
+    routeModalTitle:"改路線",secRoute:"選擇路線（點選即時顯示該線字軌）",earlyDuties:"早更字軌（點選即跳轉並鎖定記住）",lateDuties:"夜更字軌（點選即跳轉至夜更並鎖定記住）",
+    clearHl:"顯示全部（解除字軌鎖定）",settingsTitle:"設定",fontSize:"字體大小",fSm:"小",fMd:"中",fLg:"大",fXl:"特大",
+    langLabel:"顯示語言",themeLabel:"外觀主題",tLight:"明亮版",tDark:"黑暗版",tAuto:"跟隨系統",
+    autoDayTitle:"每次開 App 自動跳去今日日別",autoDaySub:"關閉時會保留上次睇緊嘅日別，並於唔夾時彈出提示",
+    verDatePrefix:"程式更新：",checkNow:"檢查更新",checking:"檢查更新中...",upToDate:"已經係最新版本",
+    updatedToast:"已更新至最新版本 v",offlineOnly:"目前為離線模式",clTitle:"📝 最近更新紀錄",clShowMore:"展開更早版本",clShowLess:"收起更早版本",
+    forceCache:"🔄 強制重整快取（保留密碼與設定）",forceOffline:"⚠️ 目前無網絡，已取消清快取以免離線開唔到",forceWorking:"正在清除舊快取並重新載入...",
+    updFound:"🔔 發現新版本 v",updSub:"點擊立即更新，保留通行碼及所有設定",updNow:"立即更新",updLater:"稍後",updApplying:"正在同步最新資料...",
+    viewDisc:"📄 查看使用須知及免責聲明",lockLogout:"🔒 鎖定並清除本機通行碼",
+    wnTitle:"🔔 最新更新通知",wnAck:"知道了，開始使用",
+    fSignIn:"簽到時間",fStartLoc:"開工地點",fNote:"備註／接車",fEndLoc:"收工地點",fEndTime:"收工時間",fOt:"補水",fTotal:"總工時",
+    fBackTable:"📊 返去全表對照",fPickOther:"🔄 換路線／字軌",
+    hoTitle:"⇄ 交接車資訊",hoGiveTitle:"➡️ 交車畀人（後手幾時開）",hoTakeTitle:"⬅️ 接人部車（前手幾時交）",
+    hoNextDuty:"接車字軌",hoNextDep:"後手下程開出",hoNextLoc:"開出／接車地點",hoNextSign:"後手簽到",
+    hoPrevDuty:"前手字軌",hoPrevTrip:"前手上一程",hoPrevEnd:"前手交車／收工",hoPrevLoc:"交車地點",
+    hoJumpBtn:"🔍 跳去 {D} 睇全更",hoCrossNote:"跨線交車（{V} 車）。本筆記暫未收錄該外線更表，實際交車位置及時間請以當值站長／系統為準。",
+    hoGiveTip:"可按後手開出時間決定直接埋站交車定先泊埋一邊。",hoLeadMeal:"先用膳後開車",hoDepotNote:"本表 3 小時內未見直接前手交出（{{V}}車，可能已較早前停泊或由廠／外線調配），請按當值站長／系統指示取車。",hoNoMatch:"本表內未搵到對應嘅交接車紀錄，請以現場指示為準。",
+    discTitle:"使用須知及免責聲明",discAgree:"我已閱讀、明白並同意以上條款",
+    discItems:[
+      "<strong>非官方工具：</strong>本筆記純屬個人整理之輔助查閱介面，與任何機構或營運商均無任何關聯、授權或代表關係。",
+      "<strong>僅供參考：</strong>內文所載時間、項目及編排均由人手整理，可能存在誤差或延誤。<strong>一切實際安排概以官方系統、派更部及當值主管之最新指示為準。</strong>",
+      "<strong>責任免除：</strong>使用者須自行核對官方資料並承擔使用本工具之一切風險。因資料誤差、遺漏或更新延誤所引致之任何損失、誤點、爭議或後果，製作者概不承擔任何法律或賠償責任。",
+      "<strong>嚴禁外傳：</strong>本工具嚴禁作任何商業用途，切勿將網址、通行碼或截圖公開分享、轉載或上載至任何公開網站及社交平台。"
+    ]
+  },
+  "zh-CN":{
+    appTitle:"东方笔记",dayMF:"一至五",daySAT:"星期六",daySUN:"假日",changeRoute:"改路线",earlyShort:"早",lateShort:"夜",splitShort:"蛇车",effSuffix:"生效",
+    routeDatePrefix:"现有路线：",appDatePrefix:"程序更新：",modeFocus:"📋 精简",modeTable:"📊 全表",
+    dayWarnTpl:"⚠️ 今日是{T}（正查看{C}）",switchToToday:"切去{T}",
+    jumpEarlyAll:"☀️ 看全表早更",jumpLateAll:"🌙 看全表夜更",
+    footerNote:"＊本笔记纯作个人参考，一切以官方系统及当值主管最新指示为准。点中途「⇄」标记格或精简模式中途交接按钮可即查前／后手交车时间。",
+    routeModalTitle:"改路线",secRoute:"选择路线（点选即时显示该线字轨）",earlyDuties:"早更字轨（点选即跳转并锁定记住）",lateDuties:"夜更字轨（点选即跳转至夜更并锁定记住）",
+    clearHl:"显示全部（解除字轨锁定）",settingsTitle:"设置",fontSize:"字体大小",fSm:"小",fMd:"中",fLg:"大",fXl:"特大",
+    langLabel:"显示语言",themeLabel:"外观主题",tLight:"明亮版",tDark:"黑暗版",tAuto:"跟随系统",
+    autoDayTitle:"每次开 App 自动跳去今日日别",autoDaySub:"关闭时会保留上次查看的日别，并于不符时弹出提示",
+    verDatePrefix:"程序更新：",checkNow:"检查更新",checking:"检查更新中...",upToDate:"已经是最新版本",
+    updatedToast:"已更新至最新版本 v",offlineOnly:"目前为离线模式",clTitle:"📝 最近更新记录",clShowMore:"展开更早版本",clShowLess:"收起更早版本",
+    forceCache:"🔄 强制重整缓存（保留密码与设置）",forceOffline:"⚠️ 目前无网络，已取消清缓存以免离线打不开",forceWorking:"正在清除旧缓存并重新载入...",
+    updFound:"🔔 发现新版本 v",updSub:"点击立即更新，保留通行码及所有设置",updNow:"立即更新",updLater:"稍后",updApplying:"正在同步最新资料...",
+    viewDisc:"📄 查看使用须知及免责声明",lockLogout:"🔒 锁定并清除本机通行码",
+    wnTitle:"🔔 最新更新通知",wnAck:"知道了，开始使用",
+    fSignIn:"签到时间",fStartLoc:"开工地点",fNote:"备注／接车",fEndLoc:"收工地点",fEndTime:"收工时间",fOt:"补水",fTotal:"总工时",
+    fBackTable:"📊 返回全表对照",fPickOther:"🔄 换路线／字轨",
+    hoTitle:"⇄ 交接车信息",hoGiveTitle:"➡️ 交车给人（后手几点开）",hoTakeTitle:"⬅️ 接人部车（前手几点交）",
+    hoNextDuty:"接车字轨",hoNextDep:"后手下程开出",hoNextLoc:"开出／接车地点",hoNextSign:"后手签到",
+    hoPrevDuty:"前手字轨",hoPrevTrip:"前手上一程",hoPrevEnd:"前手交车／收工",hoPrevLoc:"交车地点",
+    hoJumpBtn:"🔍 跳去 {D} 看全更",hoCrossNote:"跨线交车（{V} 车）。本笔记暂未收录该外线更表，实际交车位置及时间请以当值站长／系统为准。",
+    hoGiveTip:"可按后手开出时间决定直接靠站交车还是先停在一旁。",hoLeadMeal:"先用膳后开车",hoDepotNote:"本表 3 小时内未见直接前手交出（{{V}}车，可能已较早前停泊或由厂／外线调配），请按当值站长／系统指示取车。",hoNoMatch:"本表内未找到对应的交接车记录，请以现场指示为准。",
+    discTitle:"使用须知及免责声明",discAgree:"我已阅读、明白并同意以上条款",
+    discItems:[
+      "<strong>非官方工具：</strong>本笔记纯属个人整理之辅助查阅界面，与任何机构或营运商均无任何关联、授权或代表关系。",
+      "<strong>仅供参考：</strong>内文所载时间、项目及编排均由人手整理，可能存在误差或延误。<strong>一切实际安排概以官方系统、派更部及当值主管之最新指示为准。</strong>",
+      "<strong>责任免除：</strong>使用者须自行核对官方资料并承担使用本工具之一切风险。因资料误差、遗漏或更新延误所引致之任何损失、误点、争议或后果，制作者概不承担任何法律或赔偿责任。",
+      "<strong>严禁外传：</strong>本工具严禁作任何商业用途，切勿将网址、通行码或截图公开分享、转载或上载至任何公开网站及社交平台。"
+    ]
+  }
+};
+
+const MEM={};
+function safeGet(k,d){try{const v=localStorage.getItem(k);return v!==null?v:d;}catch(e){return k in MEM?MEM[k]:d;}}
+function safeSet(k,v){MEM[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
+function safeDel(k){delete MEM[k];try{localStorage.removeItem(k);}catch(e){}}
+
+const B62="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function fb62(s){let v=0;for(let i=0;i<s.length;i++)v=v*62+B62.indexOf(s[i]);return v;}
+function b64ToBytes(b64){const bin=atob(b64),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function getTodayDayKey(){const d=new Date().getDay();return d===0?"SUN":(d===6?"SAT":"MF");}
+function dayLabel(dk){const dict=I18N[curLang]||I18N["zh-HK"];return dk==="MF"?dict.dayMF:(dk==="SAT"?dict.daySAT:dict.daySUN);}
+function shiftLabel(sh){const dict=I18N[curLang]||I18N["zh-HK"];return sh==="late"?dict.lateShort:(sh==="split"?dict.splitShort:dict.earlyShort);}
+function toMin(tstr){if(!tstr)return null;const m=TIME_RE.exec(tstr);if(!m)return null;let tot=parseInt(m[1],10)*60+parseInt(m[2],10);if(tot<180)tot+=1440;return tot;}
+function toMinLast(tstr){if(!tstr)return null;const ms=tstr.match(/\d{2}:\d{2}/g);if(!ms||!ms.length)return null;return toMin(ms[ms.length-1]);}
+function firstHHMM(tstr){if(!tstr)return "";const m=TIME_RE.exec(tstr);return m?m[0]:"";}
+function estTripDur(txt){if(!txt)return 75;const t=txt.trim();if(/^[SR]/.test(t)||t.includes("工程"))return 48;if(/^A/.test(t))return 75;return 88;}
+function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+async function decryptPayload(encObj,passphrase){
+  if(!window.crypto||!window.crypto.subtle)throw new Error("NO_CRYPTO");
+  const enc=new TextEncoder();
+  const keyMat=await crypto.subtle.importKey("raw",enc.encode(passphrase),"PBKDF2",false,["deriveKey"]);
+  const salt=b64ToBytes(encObj.s),iv=b64ToBytes(encObj.iv),ct=b64ToBytes(encObj.c);
+  const aesKey=await crypto.subtle.deriveKey(
+    {name:"PBKDF2",salt,iterations:encObj.iter||200000,hash:"SHA-256"},
+    keyMat,{name:"AES-GCM",length:256},false,["decrypt"]
+  );
+  const ptBuf=await crypto.subtle.decrypt({name:"AES-GCM",iv},aesKey,ct);
+  return JSON.parse(new TextDecoder().decode(ptBuf));
+}
+
+let META=null,ROUTES=[],D=null,T2S={},STY=[],STR=[],curDataVer="",curAppUpdated=APP_UPDATED_DEFAULT,activePass="",localOverrideEnc=null;
+let autoDayOnLaunch=safeGet("klc_en_auto_day","0")==="1";
+let curRoute=safeGet("klc_en_route",""),curDay=autoDayOnLaunch?getTodayDayKey():safeGet("klc_en_day","MF");
+let curFont=safeGet("klc_en_font","md"),curLang=safeGet("klc_en_lang","zh-HK"),curTheme=safeGet("klc_en_theme","light");
+let viewMode=safeGet("klc_en_view_mode","table");
+let hlCol=null,hlDutyName="",hlShift=null,curDuties={early:[],late:[]},curParsed=null,curHandovers=null;
+let dayWarnDismissed=false,clExpanded=false,pendingWhatsNew=false;
+let pendingUpdateInfo=null,updateDismissedVer="";
+
+// Build strict 1-to-1 chronological handover index (graph tracks full day, UI displays MID-SHIFT handovers ONLY)
+function buildHandoverIndex(parsed){
+  const{R,C,nightRow,cells,col0Labels}=parsed;
+  const byCol={};
+  for(const cell of cells){
+    if(cell.cs===1&&cell.c>0){if(!byCol[cell.c])byCol[cell.c]=[];byCol[cell.c].push(cell);}
+  }
+  const pickups=[],releases=[];
+  const isRealTrip=x=>TIME_RE.test(x.text)&&!x.text.startsWith("上段")&&!x.text.startsWith("下段")&&!x.text.startsWith("+2H");
+
+  for(const cStr of Object.keys(byCol)){
+    const c=parseInt(cStr,10);
+    const ccells=byCol[c].sort((a,b)=>a.r-b.r);
+    const byR={};for(const x of ccells)byR[x.r]=x;
+    const hasE=Boolean(byR[1]&&byR[1].text);
+    const hasL=Boolean(byR[nightRow]&&byR[nightRow].text);
+    const hasEF=Boolean(byR[nightRow-1]&&byR[nightRow-1].text);
+
+    const scanDuty=(shift,hdrR,bStart,bEnd,fStart)=>{
+      const name=byR[hdrR].text;
+      const dutyId=c+"_"+shift;
+      const signIn=byR[hdrR+1]?byR[hdrR+1].text:"";
+      const startLoc=byR[hdrR+2]?byR[hdrR+2].text:"";
+      const startNote=byR[hdrR+3]?byR[hdrR+3].text:"";
+      const endLoc=byR[fStart]?byR[fStart].text:"";
+      const endTime=byR[fStart+1]?byR[fStart+1].text:"";
+      const body=ccells.filter(x=>x.r>=bStart&&x.r<=bEnd&&x.text.trim());
+
+      const m0=JIE_RE.exec(startNote);
+      let curVeh=m0?m0[1]:name;
+      const firstTrip=body.find(isRealTrip)||null;
+      const hasLeadingMeal=Boolean(body.length&&body[0].text.includes("用膳"));
+
+      if(m0){
+        const pMin=(hasLeadingMeal&&firstTrip)?toMin(firstTrip.text):(toMin(signIn)||(firstTrip?toMin(firstTrip.text):null));
+        pickups.push({
+          dutyId,veh:curVeh,col:c,shift,duty:name,row:hdrR+3,type:"開工接車",isMid:false,
+          signIn,loc:startLoc,hasLeadingMeal,
+          nextTrip:firstTrip?firstTrip.text.replace(/\n/g," "):"",
+          nextTime:firstTrip?firstHHMM(firstTrip.text):firstHHMM(signIn),
+          nextLoc:firstTrip?(col0Labels[firstTrip.r]||"").replace(/\n/g," "):startLoc,
+          min:pMin,signInMin:toMin(signIn)
+        });
+      }
+
+      let lastTrip=null,upperEnd="",releasedAtMid=false;
+      for(let i=0;i<body.length;i++){
+        const x=body[i],txt=x.text;
+        if(txt.startsWith("上段收"))upperEnd=txt;
+        if(isRealTrip(x))lastTrip=x;
+
+        if(txt.includes("中段")&&txt.includes("休息")){
+          const ltM=lastTrip?toMinLast(lastTrip.text):null;
+          const ueM=toMin(upperEnd);
+          const estM=ltM!==null?(ltM+estTripDur(lastTrip.text)):ueM;
+          const relM=(ueM!==null&&estM!==null&&(ueM-estM)>=-15&&(ueM-estM)<=45)?ueM:(estM!==null?estM:ueM);
+          releases.push({
+            dutyId,veh:curVeh,col:c,shift,duty:name,row:x.r,type:"中段交車",isMid:true,
+            endTime:upperEnd,loc:(col0Labels[x.r]||"").replace(/\n/g," "),
+            prevTrip:lastTrip?lastTrip.text.replace(/\n/g," "):"",
+            prevLoc:lastTrip?(col0Labels[lastTrip.r]||"").replace(/\n/g," "):"",
+            min:relM,isEst:true
+          });
+          releasedAtMid=true;
+        }
+
+        const m=JIE_RE.exec(txt);
+        if(m){
+          const newVeh=m[1];
+          const isMeal=txt.includes("用膳"),isRest=txt.includes("小休");
+          const prevIsMeal=(i>0&&(body[i-1].text.includes("用膳")||body[i-1].text.includes("小休")));
+          if(!releasedAtMid){
+            const ltM=lastTrip?toMinLast(lastTrip.text):null;
+            const estM=ltM!==null?(ltM+estTripDur(lastTrip.text)):null;
+            const relRow=prevIsMeal?body[i-1].r:x.r;
+            const relType=(isMeal||prevIsMeal)?"用膳前交車":(isRest?"小休前交車":"中途交車");
+            releases.push({
+              dutyId,veh:curVeh,col:c,shift,duty:name,row:relRow,swapRow:x.r,
+              type:relType,isMid:true,endTime:"",loc:(col0Labels[relRow]||"").replace(/\n/g," "),
+              prevTrip:lastTrip?lastTrip.text.replace(/\n/g," "):"",
+              prevLoc:lastTrip?(col0Labels[lastTrip.r]||"").replace(/\n/g," "):"",
+              min:estM,isEst:true
+            });
+          }
+          releasedAtMid=false;
+          let nxt=null;for(let j=i+1;j<body.length;j++){if(isRealTrip(body[j])){nxt=body[j];break;}}
+          let lowOpen="";for(let j=Math.max(0,i-3);j<i;j++){if(body[j].text.startsWith("下段開")){lowOpen=body[j].text;break;}}
+          const nxtMin=toMin(lowOpen)||(nxt?toMin(nxt.text):null);
+          pickups.push({
+            dutyId,veh:newVeh,col:c,shift,duty:name,row:x.r,
+            type:(isMeal||prevIsMeal)?"用膳後接車":(isRest?"小休後接車":"下段接車"),isMid:true,
+            signIn:firstHHMM(lowOpen)||(nxt?firstHHMM(nxt.text):""),
+            loc:nxt?(col0Labels[nxt.r]||"").replace(/\n/g," "):(col0Labels[x.r]||"").replace(/\n/g," "),
+            nextTrip:nxt?nxt.text.replace(/\n/g," "):"",
+            nextTime:nxt?firstHHMM(nxt.text):firstHHMM(lowOpen),
+            nextLoc:nxt?(col0Labels[nxt.r]||"").replace(/\n/g," "):"",
+            min:nxtMin
+          });
+          curVeh=newVeh;
+        }
+      }
+
+      const lastBody=body.length?body[body.length-1]:null;
+      const hasTrailingMeal=Boolean(lastBody&&lastBody.text.includes("用膳")&&!JIE_RE.test(lastBody.text));
+      const endM=toMin(endTime);
+      let relM=endM,relType="收工交車",relRow=fStart,isEst=false;
+      if(hasTrailingMeal){
+        relM=endM!==null?(endM-60):(lastTrip&&toMinLast(lastTrip.text)!==null?toMinLast(lastTrip.text)+estTripDur(lastTrip.text):null);
+        relType="收工前用膳交車";relRow=lastBody.r;isEst=true;
+      }
+      releases.push({
+        dutyId,veh:curVeh,col:c,shift,duty:name,row:relRow,endRow1:fStart,endRow2:fStart+1,
+        type:relType,isMid:false,endTime,loc:endLoc,
+        prevTrip:lastTrip?lastTrip.text.replace(/\n/g," "):"",
+        prevLoc:lastTrip?(col0Labels[lastTrip.r]||"").replace(/\n/g," "):"",
+        min:relM,isEst,hasTrailingMeal
+      });
+    };
+
+    if(hasE){
+      const isSplit=(!hasL&&!hasEF);
+      scanDuty(isSplit?"split":"early",1,5,isSplit?R-5:nightRow-5,isSplit?R-4:nightRow-4);
+    }
+    if(hasL){
+      scanDuty("late",nightRow,nightRow+4,R-5,R-4);
+    }
+  }
+
+  // Strict 1-to-1 chronological matching with tightened causal gap (<=180m same-line, <=90m cross-line)
+  const byVehRel={},byVehPk={};
+  for(const r of releases){if(!byVehRel[r.veh])byVehRel[r.veh]=[];byVehRel[r.veh].push(r);}
+  for(const p of pickups){if(!byVehPk[p.veh])byVehPk[p.veh]=[];byVehPk[p.veh].push(p);}
+
+  for(const veh of Object.keys(byVehPk)){
+    const pks=byVehPk[veh],rels=byVehRel[veh]||[];
+    const maxGap=veh.includes("-")?90:180;
+    const pairs=[];
+    for(let ri=0;ri<rels.length;ri++){
+      const r=rels[ri];
+      for(let pi=0;pi<pks.length;pi++){
+        const p=pks[pi];
+        if(r.dutyId===p.dutyId)continue;
+        if(r.min===null||p.min===null)continue;
+        let gap=p.min-r.min;
+        if(p.hasLeadingMeal&&p.signInMin!==null){
+          const g2=p.signInMin-r.min;
+          if(g2>=-20&&g2<=60&&Math.abs(g2)<Math.abs(gap))gap=g2;
+        }
+        const minTol=r.isEst?-35:-10;
+        if(gap>=minTol&&gap<=maxGap){
+          let locBonus=0;
+          const rl=(r.loc||"").trim(),pl=(p.loc||"").trim();
+          if(rl&&pl&&(rl.includes(pl)||pl.includes(rl)))locBonus=-15;
+          const score=(gap>=0?gap:(Math.abs(gap)*2.5+20))+locBonus;
+          pairs.push({score,gap,ri,pi});
+        }
+      }
+    }
+    pairs.sort((a,b)=>a.score-b.score);
+    const usedR=new Set(),usedP=new Set();
+    for(const item of pairs){
+      if(usedR.has(item.ri)||usedP.has(item.pi))continue;
+      usedR.add(item.ri);usedP.add(item.pi);
+      pks[item.pi].prev=rels[item.ri];
+      rels[item.ri].next=pks[item.pi];
+    }
+    for(let pi=0;pi<pks.length;pi++){
+      if(!usedP.has(pi)){
+        if(veh.includes("-"))pks[pi].cross=true;
+        else pks[pi].depot=true;
+      }
+    }
+  }
+
+  // Expose ONLY MID-SHIFT handovers in cellMap (hide 開工接車 & 收工交車!)
+  const cellMap={};
+  const put=(col,row,kind,obj)=>{
+    const k=col+"_"+row;
+    if(!cellMap[k])cellMap[k]={pickup:null,release:null};
+    cellMap[k][kind]=obj;
+  };
+  for(const p of pickups){if(p.isMid)put(p.col,p.row,"pickup",p);}
+  for(const r of releases){
+    if(r.isMid&&r.next){
+      put(r.col,r.row,"release",r);
+      if(r.swapRow&&r.swapRow!==r.row)put(r.col,r.swapRow,"release",r);
+    }
+  }
+  return{pickups,releases,cellMap};
+}
+function openHandoverModal(hoData){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  document.getElementById("hoModalTitle").textContent=dict.hoTitle;
+  const body=document.getElementById("hoModalBody");
+  let html="";
+
+  if(hoData&&hoData.release&&hoData.release.next){
+    const rel=hoData.release,nh=rel.next;
+    const targetLabel=shiftLabel(nh.shift)+" "+nh.duty;
+    const depDisplay=nh.nextTrip||nh.signIn||"--";
+    const signTxt=(nh.signIn||"--")+(nh.hasLeadingMeal?" ("+dict.hoLeadMeal+")":"");
+    html+='<div class="ho-sec give-sec">';
+    html+='<div class="ho-sec-hd"><span class="ho-sec-title">'+escHtml(dict.hoGiveTitle)+'</span><span class="ho-veh-tag">'+escHtml(rel.veh)+'車</span></div>';
+    html+='<div class="ho-kv">';
+    html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoNextDuty)+'</div><div class="ho-v">'+escHtml(targetLabel)+' <span style="font-size:11.5px;font-weight:700;color:var(--modal-sub);">('+escHtml(convertText(nh.type))+')</span></div></div>';
+    html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoNextDep)+'</div><div class="ho-v big-give">'+escHtml(convertText(depDisplay))+'</div></div>';
+    html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoNextLoc)+'</div><div class="ho-v">'+escHtml(convertText(nh.nextLoc||nh.loc||"--"))+'</div></div>';
+    html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoNextSign)+'</div><div class="ho-v">'+escHtml(convertText(signTxt))+'</div></div>';
+    html+='</div>';
+    html+='<div class="ho-note">💡 '+escHtml(dict.hoGiveTip)+'</div>';
+    html+='<button class="ho-jump-btn" type="button" data-jump-col="'+nh.col+'" data-jump-name="'+escHtml(nh.duty)+'" data-jump-shift="'+(nh.shift==="late"?"late":"early")+'">'+escHtml(dict.hoJumpBtn.replace("{{D}}",targetLabel))+'</button>';
+    html+='</div>';
+  }
+
+  if(hoData&&hoData.pickup){
+    const pk=hoData.pickup;
+    html+='<div class="ho-sec take-sec">';
+    html+='<div class="ho-sec-hd"><span class="ho-sec-title">'+escHtml(dict.hoTakeTitle)+'</span><span class="ho-veh-tag">'+escHtml(pk.veh)+'車</span></div>';
+    if(pk.cross){
+      html+='<div class="ho-note" style="margin-bottom:0;font-size:13px;color:var(--modal-fg);">'+escHtml(dict.hoCrossNote.replace("{{V}}",pk.veh))+'</div>';
+    }else if(pk.depot){
+      html+='<div class="ho-note" style="margin-bottom:0;font-size:13px;color:var(--modal-fg);">'+escHtml(dict.hoDepotNote.replace("{{V}}",pk.veh))+'</div>';
+    }else if(pk.prev){
+      const pr=pk.prev;
+      const prevLabel=shiftLabel(pr.shift)+" "+pr.duty;
+      const endInfo=(pr.endTime?convertText(pr.endTime):"")+(pr.loc?" "+convertText(pr.loc):"");
+      html+='<div class="ho-kv">';
+      html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoPrevDuty)+'</div><div class="ho-v">'+escHtml(prevLabel)+' <span style="font-size:11.5px;font-weight:700;color:var(--modal-sub);">('+escHtml(convertText(pr.type))+')</span></div></div>';
+      html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoPrevTrip)+'</div><div class="ho-v big-time">'+escHtml(convertText(pr.prevTrip||"--"))+'</div></div>';
+      html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoPrevEnd)+'</div><div class="ho-v">'+escHtml(endInfo.trim()||convertText(pr.type))+'</div></div>';
+      html+='<div class="ho-kv-box"><div class="ho-k">'+escHtml(dict.hoPrevLoc)+'</div><div class="ho-v">'+escHtml(convertText(pr.loc||pr.prevLoc||"--"))+'</div></div>';
+      html+='</div>';
+      html+='<button class="ho-jump-btn" type="button" data-jump-col="'+pr.col+'" data-jump-name="'+escHtml(pr.duty)+'" data-jump-shift="'+(pr.shift==="late"?"late":"early")+'">'+escHtml(dict.hoJumpBtn.replace("{{D}}",prevLabel))+'</button>';
+    }else{
+      html+='<div class="ho-note" style="margin-bottom:0;">'+escHtml(dict.hoNoMatch)+'</div>';
+    }
+    html+='</div>';
+  }
+
+  if(!html)html='<div class="ho-note">'+escHtml(dict.hoNoMatch)+'</div>';
+  body.innerHTML=html;
+  body.querySelectorAll("[data-jump-col]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const jc=parseInt(btn.dataset.jumpCol,10),jn=btn.dataset.jumpName,js=btn.dataset.jumpShift;
+      closeModal("hoBackdrop");
+      selectDutyFromPicker(jc,jn,js);
+    });
+  });
+  openModal("hoBackdrop");
+}
+function saveDutyState(){
+  if(hlCol!==null&&hlDutyName){
+    safeSet("klc_en_hl_duty",hlDutyName);
+    safeSet("klc_en_hl_shift",hlShift||"early");
+  }else{
+    safeDel("klc_en_hl_duty");safeDel("klc_en_hl_shift");
+  }
+}
+function clearDutyState(){
+  hlCol=null;hlDutyName="";hlShift=null;saveDutyState();
+  if(viewMode==="focus")setViewMode("table",false);
+}
+
+function setViewMode(mode,persist){
+  if(mode==="focus"&&hlCol===null)mode="table";
+  viewMode=mode;
+  if(persist)safeSet("klc_en_view_mode",mode);
+  const sw=document.getElementById("sheetWrap"),fw=document.getElementById("focusWrap");
+  if(mode==="focus"){
+    sw.classList.add("hidden");fw.classList.remove("hidden");
+    renderFocusView();
+  }else{
+    fw.classList.add("hidden");sw.classList.remove("hidden");
+  }
+  updateModeBtn();
+}
+
+function updateModeBtn(){
+  const btn=document.getElementById("btnModeToggle");
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  if(hlCol!==null&&hlDutyName){
+    btn.classList.remove("hidden");
+    btn.classList.toggle("is-focus",viewMode==="focus");
+    btn.textContent=viewMode==="focus"?dict.modeTable:dict.modeFocus;
+  }else{
+    btn.classList.add("hidden");
+  }
+}
+
+function updateDayAlert(){
+  const bar=document.getElementById("dayAlert");
+  const today=getTodayDayKey();
+  if(!D||dayWarnDismissed||curDay===today){bar.classList.add("hidden");return;}
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const tLbl=dayLabel(today),cLbl=dayLabel(curDay);
+  document.getElementById("dayAlertTxt").textContent=dict.dayWarnTpl.replace("{T}",tLbl).replace("{C}",cLbl);
+  document.getElementById("btnSwitchToday").textContent=dict.switchToToday.replace("{T}",tLbl);
+  bar.classList.remove("hidden");
+}
+
+function getNightScrollTop(){
+  const nRow=document.getElementById("nightAnchor");
+  if(!nRow)return 0;
+  const prev=nRow.previousElementSibling;
+  if(prev)return prev.offsetTop+prev.offsetHeight;
+  return nRow.offsetTop;
+}
+
+function scrollToHighlighted(smooth){
+  if(hlCol===null||viewMode==="focus")return;
+  const wrap=document.getElementById("sheetWrap");
+  const targetTd=document.querySelector('#rosterTable td.duty-hdr[data-col="'+hlCol+'"][data-shift="'+hlShift+'"]')||document.querySelector('#rosterTable td.duty-hdr[data-col="'+hlCol+'"]');
+  let leftPos=wrap.scrollLeft;
+  if(targetTd){
+    const sw=parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sticky-w"),10)||82;
+    leftPos=Math.max(0,targetTd.offsetLeft-sw-12);
+  }
+  const topPos=hlShift==="late"?getNightScrollTop():0;
+  wrap.scrollTo({left:leftPos,top:topPos,behavior:smooth?"smooth":"auto"});
+}
+
+function restoreSavedDuty(){
+  const savedName=safeGet("klc_en_hl_duty","");
+  const savedShift=safeGet("klc_en_hl_shift","");
+  if(!savedName){setViewMode("table",false);return false;}
+  const list=savedShift==="late"?curDuties.late:curDuties.early;
+  let found=list.find(x=>x.name===savedName);
+  let useShift=savedShift==="late"?"late":"early";
+  if(!found){
+    const alt=useShift==="late"?curDuties.early:curDuties.late;
+    found=alt.find(x=>x.name===savedName);
+    if(found)useShift=useShift==="late"?"early":"late";
+  }
+  if(found){
+    hlCol=found.col;hlDutyName=found.name;hlShift=useShift;
+    applyHighlight();updateRouteBtn();
+    const savedMode=safeGet("klc_en_view_mode","table");
+    setViewMode(savedMode==="focus"?"focus":"table",false);
+    if(viewMode==="table")requestAnimationFrame(()=>scrollToHighlighted(false));
+    return true;
+  }
+  clearDutyState();
+  return false;
+}
+
+function getChangelogEntries(){
+  return (META&&Array.isArray(META.changelog))?META.changelog:[];
+}
+
+function renderChangelogInSettings(){
+  const box=document.getElementById("changelogList");
+  const entries=getChangelogEntries();
+  if(!entries.length){document.getElementById("changelogBox").classList.add("hidden");return;}
+  document.getElementById("changelogBox").classList.remove("hidden");
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const shown=clExpanded?entries:entries.slice(0,3);
+  let html="";
+  for(const item of shown){
+    const pts=(curLang==="zh-CN"?item.itemsCN:item.itemsHK)||item.itemsHK||[];
+    html+='<div class="cl-entry"><div class="cl-ver"><span>v'+escHtml(item.v)+'</span><span class="cl-date">'+escHtml(item.date||"")+'</span></div><ul class="cl-ul">'+pts.map(p=>"<li>"+escHtml(p)+"</li>").join("")+'</ul></div>';
+  }
+  if(entries.length>3){
+    html+='<button class="cl-more-btn" id="btnToggleCl" type="button">'+(clExpanded?dict.clShowLess:dict.clShowMore+'（'+(entries.length-3)+'）')+'</button>';
+  }
+  box.innerHTML=html;
+  const mBtn=document.getElementById("btnToggleCl");
+  if(mBtn)mBtn.addEventListener("click",()=>{clExpanded=!clExpanded;renderChangelogInSettings();});
+}
+
+function checkAndShowWhatsNew(){
+  const verKey=APP_VERSION+"_"+(curDataVer||APP_VERSION);
+  const lastSeen=safeGet("en_seen_ver","");
+  if(lastSeen===verKey)return;
+  const entries=getChangelogEntries();
+  if(!entries.length){safeSet("en_seen_ver",verKey);return;}
+  if(!safeGet("en_disc_v2","")){pendingWhatsNew=true;return;}
+  const latest=entries[0];
+  const pts=(curLang==="zh-CN"?latest.itemsCN:latest.itemsHK)||latest.itemsHK||[];
+  document.getElementById("wnBadge").textContent="v"+latest.v+(latest.date?"・"+latest.date:"");
+  document.getElementById("wnContent").innerHTML='<ul class="disc-list" style="margin-bottom:4px;">'+pts.map(p=>"<li>"+escHtml(p)+"</li>").join("")+'</ul>';
+  openModal("wnBackdrop");
+}
+
+function mountDecrypted(payload,dataVer,isInitialMount){
+  META=payload.meta||{};
+  ROUTES=META.routes||[];
+  D=payload.d;
+  T2S=payload.t2s||{};
+  curDataVer=dataVer||(META.dataVersion)||APP_VERSION;
+  curAppUpdated=META.updatedDisplay||APP_UPDATED_DEFAULT;
+  STY=[];for(let i=0;i<D.y.length;i+=12)STY.push(["#"+D.y.slice(i,i+6),"#"+D.y.slice(i+6,i+12)]);
+  let rawT=D.t;for(const[a,b]of(payload.sc||[]))rawT=rawT.split(a).join(b);
+  STR=rawT.split("|").map(x=>x.split("~").join("\n"));
+
+  if(!curRoute||!ROUTES.includes(curRoute))curRoute=META.defaultRoute||ROUTES[0]||"";
+  if(isInitialMount&&autoDayOnLaunch){curDay=getTodayDayKey();safeSet("klc_en_day",curDay);}
+  document.getElementById("lockScreen").classList.add("hidden");
+  document.getElementById("appRoot").classList.remove("hidden");
+  applyThemeAndFont();applyI18n();renderSheet();
+  if(isInitialMount)restoreSavedDuty();
+  else if(viewMode==="focus")renderFocusView();
+  updateDayAlert();
+  if(window.self!==window.top&&activePass){
+    try{window.parent.postMessage({type:isInitialMount?"EASTNOTE_UNLOCKED":"EASTNOTE_DATA_UPDATED",pass:activePass,dataVer:curDataVer,updatedDisplay:curAppUpdated,remember:Boolean(safeGet("en_pass",""))},"*");}catch(e){}
+  }
+  if(!safeGet("en_disc_v2","")){pendingWhatsNew=true;openDisclaimerModal();}
+  else checkAndShowWhatsNew();
+}
+
+function lockApp(msg,isInfo){
+  META=null;D=null;T2S={};STY=[];STR=[];activePass="";ROUTES=[];curParsed=null;curHandovers=null;
+  safeDel("en_pass");safeDel("en_enc_cache");
+  document.title="東方筆記";
+  document.getElementById("rosterTable").innerHTML="";
+  document.getElementById("focusInner").innerHTML="";
+  document.getElementById("appRoot").classList.add("hidden");
+  document.getElementById("updateBar").classList.add("hidden");
+  document.getElementById("lockScreen").classList.remove("hidden");
+  document.getElementById("pwInput").value="";
+  setLockMsg(msg||"",!!isInfo);
+  closeModal("setBackdrop");closeModal("routeBackdrop");closeModal("discBackdrop");closeModal("wnBackdrop");closeModal("hoBackdrop");
+  if(window.self!==window.top){try{window.parent.postMessage({type:"EASTNOTE_LOCKED"},"*");}catch(e){}}
+}
+
+function setLockMsg(text,isInfo){
+  const el=document.getElementById("lockMsg");
+  el.textContent=text||"";
+  el.className="lock-msg"+(isInfo?" info":"");
+}
+
+async function fetchEncryptedBlob(forceNetwork){
+  if(location.protocol.startsWith("http")){
+    const urls=[DATA_URL,LOCAL_DATA_URL];
+    for(const u of urls){
+      try{
+        const res=await fetch(u+(forceNetwork?"?t="+Date.now():""),{cache:forceNetwork?"no-store":"no-cache"});
+        if(res.ok)return await res.json();
+      }catch(e){}
+    }
+  }
+  if(window.__EMBEDDED_ENC_DATA__)return window.__EMBEDDED_ENC_DATA__;
+  const cached=safeGet("en_enc_cache","");
+  if(cached){try{return JSON.parse(cached);}catch(e){}}
+  throw new Error("NO_DATA");
+}
+
+async function handleUnlock(){
+  const pw=document.getElementById("pwInput").value.trim();
+  if(!pw){setLockMsg("請輸入通行碼",false);return;}
+  const btn=document.getElementById("btnUnlock");
+  btn.disabled=true;setLockMsg("驗證及解密中...",true);
+  try{
+    const encObj=localOverrideEnc||await fetchEncryptedBlob(true);
+    const payload=await decryptPayload(encObj,pw);
+    activePass=pw;
+    if(document.getElementById("chkRemember").checked){
+      safeSet("en_pass",pw);
+      safeSet("en_enc_cache",JSON.stringify(encObj));
+    }else{
+      safeDel("en_pass");safeDel("en_enc_cache");
+    }
+    setLockMsg("",false);
+    mountDecrypted(payload,encObj.v,true);
+    checkSyncUpdate(false);
+  }catch(err){
+    if(err&&err.message==="NO_CRYPTO")setLockMsg("此環境不支援加密解密，請經 GitHub HTTPS 網址或電腦 Chrome 開啟",false);
+    else if(err&&err.message==="NO_DATA")setLockMsg("未能載入資料檔；單機測試請按下方揀選 data.enc.json",false);
+    else setLockMsg("通行碼錯誤，請檢查大細楷及符號後重試",false);
+  }finally{btn.disabled=false;}
+}
+
+async function tryAutoUnlock(){
+  const savedPw=safeGet("en_pass","");
+  if(!savedPw)return;
+  let encObj=null;
+  const cachedStr=safeGet("en_enc_cache","");
+  if(cachedStr){try{encObj=JSON.parse(cachedStr);}catch(e){}}
+  if(!encObj){try{encObj=await fetchEncryptedBlob(false);}catch(e){return;}}
+  try{
+    const payload=await decryptPayload(encObj,savedPw);
+    activePass=savedPw;
+    mountDecrypted(payload,encObj.v,true);
+    checkSyncUpdate(false);
+  }catch(e){
+    lockApp("通行碼已更改或失效，請重新輸入",false);
+  }
+}
+
+// Non-disruptive update check: prompts user at bottom bar instead of auto-reloading mid-read!
+function showUpdateBanner(info){
+  pendingUpdateInfo=info;
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const labelVer=info.remoteData||info.remoteShell;
+  document.getElementById("updBarTxt").innerHTML=escHtml(dict.updFound+labelVer)+'<small>'+escHtml(dict.updSub)+'</small>';
+  document.getElementById("updateBar").classList.remove("hidden");
+}
+
+async function checkSyncUpdate(isManual){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  if(!location.protocol.startsWith("http")){if(isManual)showToast(dict.offlineOnly);return;}
+  try{
+    if(isManual)showToast(dict.checking);
+    let vRes=null;
+    try{vRes=await fetch(VERSION_URL+"?t="+Date.now(),{cache:"no-store"});}catch(e){}
+    if(!vRes||!vRes.ok){try{vRes=await fetch(LOCAL_VERSION_URL+"?t="+Date.now(),{cache:"no-store"});}catch(e){}}
+    if(!vRes.ok){if(isManual)showToast(dict.upToDate+" (v"+(curDataVer||APP_VERSION)+")");return;}
+    const info=await vRes.json();
+    const remoteShell=info.version||APP_VERSION;
+    const remoteData=info.dataVersion||info.version||curDataVer;
+    const needShell=(remoteShell!==APP_VERSION);
+    const needData=(remoteData&&remoteData!==curDataVer);
+
+    if(needShell||needData){
+      const sig=remoteShell+"_"+remoteData;
+      if(isManual||updateDismissedVer!==sig){
+        if(isManual)closeModal("setBackdrop");
+        showUpdateBanner({needShell,needData,remoteShell,remoteData,sig});
+      }
+    }else if(isManual){
+      showToast(dict.upToDate+" (v"+(curDataVer||APP_VERSION)+")");
+    }
+  }catch(e){
+    if(isManual)showToast(dict.upToDate+" (v"+(curDataVer||APP_VERSION)+")");
+  }
+}
+
+async function applyPendingUpdate(){
+  if(!pendingUpdateInfo)return;
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const{needShell,remoteData}=pendingUpdateInfo;
+  document.getElementById("updateBar").classList.add("hidden");
+  showToast(dict.updApplying);
+  if(needShell){
+    try{
+      if("caches"in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+      if("serviceWorker"in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})));}
+      safeDel("en_enc_cache"); // Keep en_pass & settings! Fresh data.enc.json loads after reload
+    }catch(e){}
+    try{sessionStorage.setItem("en_updated_ver",remoteData);}catch(e){}
+    location.reload();
+    return;
+  }
+  try{
+    const newEnc=await fetchEncryptedBlob(true);
+    const newPayload=await decryptPayload(newEnc,activePass);
+    if(safeGet("en_pass",""))safeSet("en_enc_cache",JSON.stringify(newEnc));
+    pendingUpdateInfo=null;
+    mountDecrypted(newPayload,newEnc.v||remoteData,false);
+    showToast(dict.updatedToast+(newEnc.v||remoteData));
+  }catch(decErr){
+    lockApp("通行碼已更新，請輸入新通行碼",false);
+  }
+}
+
+// Force Clear Cache (preserves passcode & all user preferences!)
+async function forceClearCachePreservePrefs(){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  if(!location.protocol.startsWith("http")){showToast(dict.offlineOnly);return;}
+  if(!navigator.onLine){showToast(dict.forceOffline);return;}
+  showToast(dict.forceWorking);
+  try{
+    if("caches"in window){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+    if("serviceWorker"in navigator){
+      const rs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(r=>r.unregister().catch(()=>{})));
+    }
+    // Clear cached ciphertext blob ONLY so fresh data.enc.json downloads; KEEP en_pass and all prefs!
+    safeDel("en_enc_cache");
+  }catch(e){}
+  const base=location.href.split("?")[0].split("#")[0];
+  setTimeout(()=>location.replace(base+"?r="+Date.now()),350);
+}
+
+const sysDarkMQ=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+function isDarkActive(){return curTheme==="dark"||(curTheme==="auto"&&sysDarkMQ&&sysDarkMQ.matches);}
+function convertText(s){if(!s||curLang==="zh-HK")return s;let o="";for(let i=0;i<s.length;i++)o+=T2S[s[i]]||s[i];return o;}
+function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove("show"),2600);}
+function applyThemeAndFont(){
+  document.documentElement.setAttribute("data-font",curFont);
+  const dark=isDarkActive();
+  document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",dark?"#0c1018":"#14181f");
+  document.querySelectorAll("#fontOpts .set-opt").forEach(b=>b.classList.toggle("active",b.dataset.font===curFont));
+  document.querySelectorAll("#langOpts .set-opt").forEach(b=>b.classList.toggle("active",b.dataset.lang===curLang));
+  document.querySelectorAll("#themeOpts .set-opt").forEach(b=>b.classList.toggle("active",b.dataset.theme===curTheme));
+  document.getElementById("chkAutoDay").checked=autoDayOnLaunch;
+}
+function applyI18n(){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const titleStr=(META?(curLang==="zh-CN"?META.titleCN:META.titleHK):dict.appTitle)||dict.appTitle;
+  document.title=titleStr;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(dict[k])el.textContent=dict[k];});
+  document.getElementById("routeDateLabel").textContent=dict.routeDatePrefix;
+  document.getElementById("appDateLabel").textContent=dict.appDatePrefix;
+  document.getElementById("appUpdatedVal").textContent=curAppUpdated;
+  document.getElementById("footerNote").textContent=dict.footerNote;
+  document.getElementById("verText").textContent=titleStr+" v"+APP_VERSION+" (資料 v"+(curDataVer||APP_VERSION)+")";
+  document.getElementById("verDateText").textContent=dict.verDatePrefix+curAppUpdated;
+  document.getElementById("discList").innerHTML=dict.discItems.map(x=>"<li>"+x+"</li>").join("");
+  renderChangelogInSettings();
+  updateRouteBtn();updateModeBtn();updateDayAlert();
+}
+function updateRouteBtn(){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const btn=document.getElementById("btnRoutePick");
+  document.getElementById("curRouteBadge").textContent=curRoute||"--";
+  document.getElementById("routeBtnLabel").textContent=dict.changeRoute;
+  const dTag=document.getElementById("curDutyTag");
+  if(hlCol!==null&&hlDutyName){
+    const pf=hlShift==="late"?dict.lateShort:(hlShift==="early"?dict.earlyShort:"");
+    dTag.textContent=(pf?pf+" ":"")+hlDutyName;
+    dTag.style.display="";btn.classList.add("has-hl");
+  }else{
+    dTag.style.display="none";btn.classList.remove("has-hl");
+  }
+  updateModeBtn();
+}
+function mapCellColors(bg,fg,isDark){
+  if(!isDark)return[bg,fg];
+  const b=(bg||"#ffffff").toLowerCase(),f=(fg||"#000000").toLowerCase();
+  if(b==="#ffffff"){
+    let nf=f;
+    if(f==="#000000")nf="#eef2f6";else if(f==="#ee220c"||f==="#b51700")nf="#ff6b6b";
+    else if(f==="#3212ef"||f==="#004d80")nf="#7dd3fc";else if(f==="#970e53")nf="#f472b6";
+    else if(f==="#006c65")nf="#34d399";else if(f==="#f27200")nf="#fb923c";else if(f==="#00a2ff")nf="#38bdf8";
+    return["#1b2230",nf];
+  }
+  if(b==="#5e5e5e"||b==="#5e5e5a"||b==="#5e5e59"||b==="#424242")return["#2c3545","#fde047"];
+  if(b==="#000000")return["#090d14",f==="#000000"?"#ffffff":f];
+  if(b==="#feae00")return["#c98200","#111111"];
+  if(b==="#1db100"||b==="#1cae00")return["#15803d","#f0fdf4"];
+  if(b==="#fabfb9"||b==="#f6968b"||b==="#f8b0a8"||b==="#ff968d"||b==="#ff7e79")return["#5c2228","#fda4af"];
+  if(b==="#ff95ca"||b==="#f88cc2"||b==="#fd93c8"||b==="#ff42a1")return["#9d174d","#fce7f3"];
+  if(b==="#93426b"||b==="#94436c"||b==="#95446d"||b==="#9d165a"||b==="#9b1458")return["#701a4b","#fdf2f8"];
+  if(b==="#00a2ff")return["#0369a1","#e0f2fe"];
+  if(b==="#73fdea"||b==="#76d6ff"||b==="#00fdff")return["#0e7490","#ecfeff"];
+  if(b==="#7a81ff")return["#3730a3","#e0e7ff"];
+  if(b==="#fff056")return["#a16207","#fef9c3"];
+  if(b==="#ffd6d5")return["#4c1d24","#fda4af"];
+  if(b==="#929292")return["#475569","#fef08a"];
+  if(b==="#88fa4e"||b==="#70ac5b")return["#166534","#dcfce7"];
+  return[bg,fg];
+}
+
+function renderSheet(){
+  if(!D)return;
+  const sheet=D.s[curRoute+"_"+curDay];if(!sheet)return;
+  const[effDate,nightRow,C,rblob]=sheet;
+  const rows=rblob.split(";"),R=rows.length;
+  const dark=isDarkActive(),dict=I18N[curLang]||I18N["zh-HK"];
+  document.querySelectorAll("#dayBtns .btn").forEach(b=>b.classList.toggle("active-day",b.dataset.day===curDay));
+  document.getElementById("effLabel").textContent=effDate?(effDate+" "+dict.effSuffix):"--";
+
+  const occ=Array.from({length:R},()=>new Uint8Array(C));
+  const parsedCells=[],col0Labels=new Array(R).fill(""),depots=new Array(C).fill("");
+  const cellRe=/^([0-9a-zA-Z]+)(?::([0-9a-zA-Z]+))?(?:\+([0-9a-zA-Z]+))?(?:\*([0-9a-zA-Z]+))?$/;
+
+  // Pass 1: parse grid & build handover index before DOM assembly
+  for(let rIdx=0;rIdx<R;rIdx++){
+    const toks=rows[rIdx]?rows[rIdx].split(","):[];
+    let curC=0,prevSt=0;
+    for(const tok of toks){
+      while(curC<C&&occ[rIdx][curC])curC++;
+      const m=cellRe.exec(tok);if(!m)continue;
+      const si=fb62(m[1]);
+      const st=m[2]!==undefined?fb62(m[2]):prevSt;prevSt=st;
+      const rs=m[3]?fb62(m[3]):1,cs=m[4]?fb62(m[4]):1;
+      for(let rr=rIdx;rr<rIdx+rs&&rr<R;rr++)for(let cc=curC;cc<curC+cs&&cc<C;cc++)occ[rr][cc]=1;
+      const rawText=STR[si]||"";
+      const[bg,fg]=STY[st]||["#ffffff","#000000"];
+      parsedCells.push({r:rIdx,c:curC,rs,cs,text:rawText,bg,fg});
+      if(curC===0)for(let rr=rIdx;rr<rIdx+rs&&rr<R;rr++)col0Labels[rr]=rawText;
+      if(rIdx===0&&curC>0)for(let cc=curC;cc<curC+cs&&cc<C;cc++)depots[cc]=rawText;
+      curC+=cs;
+    }
+  }
+  curParsed={R,C,nightRow,effDate,cells:parsedCells,col0Labels,depots};
+  curHandovers=buildHandoverIndex(curParsed);
+
+  // Pass 2: build DOM rows with handover click handlers
+  curDuties={early:[],late:[]};
+  const rowCells=Array.from({length:R},()=>[]);
+  for(const cell of parsedCells)rowCells[cell.r].push(cell);
+  const tbl=document.getElementById("rosterTable"),frag=document.createDocumentFragment();
+
+  for(let rIdx=0;rIdx<R;rIdx++){
+    const tr=document.createElement("tr");
+    if(rIdx===nightRow){tr.className="night-start";tr.id="nightAnchor";}
+    if(rIdx===0)tr.id="earlyAnchor";
+    for(const cell of rowCells[rIdx]){
+      const td=document.createElement("td");
+      if(cell.rs>1)td.rowSpan=cell.rs;if(cell.cs>1)td.colSpan=cell.cs;
+      td.textContent=convertText(cell.text);
+      const[mBg,mFg]=mapCellColors(cell.bg,cell.fg,dark);
+      td.style.backgroundColor=mBg;td.style.color=mFg;
+      td.dataset.col=cell.c;td.dataset.cs=cell.cs;
+      if(cell.c===0)td.classList.add("col-sticky");
+      if(rIdx===1&&cell.rs===1)td.classList.add("sticky-early-hdr");
+      if(rIdx===nightRow&&cell.rs===1)td.classList.add("sticky-late-hdr");
+      if(cell.c>0&&(rIdx===1||rIdx===nightRow)&&cell.text){
+        const sh=rIdx===1?"early":"late";
+        td.classList.add("duty-hdr");td.dataset.shift=sh;
+        td.addEventListener("click",()=>toggleHighlight(cell.c,cell.text,sh));
+        if(rIdx===1)curDuties.early.push({col:cell.c,name:cell.text});
+        else curDuties.late.push({col:cell.c,name:cell.text});
+      }else if(cell.c>0&&cell.cs===1){
+        const ho=curHandovers.cellMap[cell.c+"_"+rIdx];
+        if(ho&&(ho.pickup||(ho.release&&ho.release.next))){
+          td.classList.add("ho-cell");
+          td.addEventListener("click",()=>openHandoverModal(ho));
+        }
+      }
+      tr.appendChild(td);
+    }
+    frag.appendChild(tr);
+  }
+  tbl.innerHTML="";tbl.appendChild(frag);applyHighlight();updateRouteBtn();updateDayAlert();
+  if(viewMode==="focus"&&hlCol!==null)renderFocusView();
+}
+
+function renderFocusView(){
+  const box=document.getElementById("focusInner");
+  if(!curParsed||hlCol===null){box.innerHTML="";return;}
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const dark=isDarkActive();
+  const{R,nightRow,cells,col0Labels,depots}=curParsed;
+  const hoMap=(curHandovers&&curHandovers.cellMap)||{};
+  const colCells=cells.filter(x=>x.c===hlCol&&x.cs===1).sort((a,b)=>a.r-b.r);
+  const byRow={};for(const cell of colCells)byRow[cell.r]=cell;
+
+  const hasLateHdr=Boolean(byRow[nightRow]&&byRow[nightRow].text);
+  const hasEarlyFtr=Boolean(byRow[nightRow-1]&&byRow[nightRow-1].text);
+  const isSplit=(hlShift==="early"&&!hasLateHdr&&!hasEarlyFtr);
+
+  let hdrR,bodyStart,bodyEnd,ftrStart;
+  if(hlShift==="late"){
+    hdrR=nightRow;bodyStart=nightRow+4;bodyEnd=R-5;ftrStart=R-4;
+  }else if(isSplit){
+    hdrR=1;bodyStart=5;bodyEnd=R-5;ftrStart=R-4;
+  }else{
+    hdrR=1;bodyStart=5;bodyEnd=nightRow-5;ftrStart=nightRow-4;
+  }
+
+  const signIn=byRow[hdrR+1]?byRow[hdrR+1].text:"--";
+  const startLoc=byRow[hdrR+2]?byRow[hdrR+2].text:"--";
+  const startNote=byRow[hdrR+3]?byRow[hdrR+3].text:"--";
+  const depot=depots[hlCol]||"";
+  const shiftLbl=isSplit?dict.splitShort:(hlShift==="late"?dict.lateShort:dict.earlyShort);
+
+  const endLoc=byRow[ftrStart]?byRow[ftrStart].text:"--";
+  const endTime=byRow[ftrStart+1]?byRow[ftrStart+1].text:"--";
+  const otPay=byRow[ftrStart+2]?byRow[ftrStart+2].text:"--";
+  const totalHrs=byRow[ftrStart+3]?byRow[ftrStart+3].text:"--";
+
+  const hoClickQueue=[];
+  const regHo=hoObj=>{const idx=hoClickQueue.length;hoClickQueue.push(hoObj);return idx;};
+
+  let html='<div class="focus-hero">';
+  html+='<div class="focus-hero-top"><div class="focus-badges">';
+  html+='<span class="f-badge-rt">'+escHtml(curRoute)+'</span>';
+  html+='<span class="f-badge-dt">'+escHtml(shiftLbl+" "+hlDutyName)+'</span>';
+  if(depot)html+='<span class="f-badge-dep">'+escHtml(convertText(depot))+'</span>';
+  html+='</div><span style="font-size:12px;font-weight:800;color:#94a3b8;">'+escHtml(dayLabel(curDay))+'</span></div>';
+  html+='<div class="focus-hero-grid">';
+  html+='<div><div class="fh-k">'+escHtml(dict.fSignIn)+'</div><div class="fh-v hi">'+escHtml(convertText(signIn))+'</div></div>';
+  html+='<div><div class="fh-k">'+escHtml(dict.fStartLoc)+'</div><div class="fh-v">'+escHtml(convertText(startLoc))+'</div></div>';
+  html+='<div><div class="fh-k">'+escHtml(dict.fNote)+'</div><div class="fh-v" style="font-size:13.5px;">'+escHtml(convertText(startNote||"--"))+'</div></div>';
+  html+='</div>';
+
+
+  html+='</div>';
+
+  html+='<div class="tl-list">';
+  for(const cell of colCells){
+    if(cell.r<bodyStart||cell.r>bodyEnd)continue;
+    const raw=cell.text.trim();
+    if(!raw)continue;
+    const txt=convertText(raw);
+    const locRaw=(col0Labels[cell.r]||"").replace(/\n/g," ");
+    const locTxt=convertText(locRaw);
+    const bgLow=(cell.bg||"#ffffff").toLowerCase();
+    const cellHo=hoMap[hlCol+"_"+cell.r];
+
+    let kind="trip",showLoc=true;
+    if(raw.includes("中段")&&raw.includes("休息")){kind="split";showLoc=false;}
+    else if(raw.includes("用膳")){kind="meal";showLoc=false;}
+    else if(raw.includes("小休")){kind="rest";showLoc=false;}
+    else if(raw.startsWith("上段")||raw.startsWith("下段")||raw.startsWith("+2H")||raw.startsWith("接")||raw.startsWith("往")){kind="info";showLoc=false;}
+    else if(bgLow==="#1db100"||bgLow==="#1cae00"||raw.startsWith("私")){kind="dead";showLoc=false;}
+
+    let chipsHtml="";
+    if(cellHo){
+      if(cellHo.release&&cellHo.release.next&&cellHo.release.row===cell.r){
+        const rel=cellHo.release,nh=rel.next,idx=regHo({release:rel,pickup:null});
+        const nhTime=nh.nextTime||nh.signIn||"";
+        const lmTag=nh.hasLeadingMeal?"先用膳・":"";
+        chipsHtml+='<button class="ho-chip give" type="button" data-ho-idx="'+idx+'">➡️ 交 '+escHtml(rel.veh)+'車 畀 '+escHtml(shiftLabel(nh.shift)+nh.duty)+'（'+escHtml(lmTag+(nhTime?nhTime+" 開":convertText(nh.nextTrip||"詳情")))+'）▸</button>';
+      }
+      if(cellHo.pickup&&cellHo.pickup.row===cell.r){
+        const pk=cellHo.pickup,idx=regHo({pickup:pk,release:null});
+        const pkSub=pk.cross?"跨線":(pk.depot?"站長指示":(pk.prev?(shiftLabel(pk.prev.shift)+pk.prev.duty+(pk.prev.endTime?" "+pk.prev.endTime:"")):"詳情"));
+        chipsHtml+='<button class="ho-chip take" type="button" data-ho-idx="'+idx+'">⬅️ 接 '+escHtml(pk.veh)+'車（'+escHtml(pkSub)+'）▸</button>';
+      }
+    }
+
+    if(kind==="split"){
+      html+='<div class="tl-card kind-split"><div class="tl-main" style="font-size:15px;text-align:center;">⏸️ '+escHtml(txt.replace(/\n/g," "))+'</div>';
+      if(chipsHtml)html+='<div class="ho-chip-row" style="justify-content:center;">'+chipsHtml+'</div>';
+      html+='</div>';
+      continue;
+    }
+
+    const[mBg,mFg]=mapCellColors(cell.bg,cell.fg,dark);
+    const isSpecialBg=bgLow!=="#ffffff"&&kind==="trip";
+    const borderSty=isSpecialBg?' style="border-left-color:'+cell.bg+'"':"";
+    html+='<div class="tl-card kind-'+kind+'"'+borderSty+'><div class="tl-card-top"><div class="tl-left">';
+    if(showLoc&&locTxt)html+='<div class="tl-loc">📍 '+escHtml(locTxt)+'</div>';
+    html+='<div class="tl-main">'+escHtml(txt)+'</div></div>';
+    if(isSpecialBg){
+      const tagTxt=txt.split("\n")[0];
+      html+='<span class="tl-pill-badge" style="background:'+mBg+';color:'+mFg+';">'+escHtml(tagTxt)+'</span>';
+    }
+    html+='</div>';
+    if(chipsHtml)html+='<div class="ho-chip-row">'+chipsHtml+'</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+
+  html+='<div class="focus-summary">';
+  html+='<div><div class="fs-k">'+escHtml(dict.fEndLoc)+'</div><div class="fs-v">'+escHtml(convertText(endLoc))+'</div></div>';
+  html+='<div><div class="fs-k">'+escHtml(dict.fEndTime)+'</div><div class="fs-v">'+escHtml(convertText(endTime))+'</div></div>';
+  html+='<div><div class="fs-k">'+escHtml(dict.fOt)+'</div><div class="fs-v">'+escHtml(convertText(otPay))+'</div></div>';
+  html+='<div><div class="fs-k">'+escHtml(dict.fTotal)+'</div><div class="fs-v">'+escHtml(convertText(totalHrs))+'</div></div>';
+  html+='</div>';
+
+
+
+  if(window.self!==window.top){
+    html+='<button type="button" id="btnSendToKlc" style="width:100%;margin-bottom:10px;padding:12px;border:none;border-radius:11px;background:linear-gradient(135deg,#10b981,#059669);color:#041a14;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.3);">📅 一鍵填入 KLC 計糧更表</button>';
+  }
+  html+='<div class="focus-actions">';
+  html+='<button class="focus-act-btn" id="btnFocusBackTable" type="button">'+escHtml(dict.fBackTable)+'</button>';
+  html+='<button class="focus-act-btn" id="btnFocusPickOther" type="button">'+escHtml(dict.fPickOther)+'</button>';
+  html+='</div>';
+  html+='<div class="footer-note" style="background:transparent;padding-left:2px;padding-right:2px;">'+escHtml(dict.footerNote)+'</div>';
+
+  box.innerHTML=html;
+  box.querySelectorAll("[data-ho-idx]").forEach(btn=>{
+    btn.addEventListener("click",()=>openHandoverModal(hoClickQueue[parseInt(btn.dataset.hoIdx,10)]));
+  });
+  const klcBtn=document.getElementById("btnSendToKlc");
+  if(klcBtn){
+    klcBtn.addEventListener("click",()=>{
+      let upperEnd="",lowerStart="",hasMeal=false,hasRest=false,hasMidRest=false;
+      const bodyCells=[];
+      for(const cell of colCells){
+        if(cell.r<bodyStart||cell.r>bodyEnd)continue;
+        const t=(cell.text||"").trim();
+        if(!t)continue;
+        bodyCells.push(cell);
+        if(t.startsWith("上段收"))upperEnd=t;
+        if(t.startsWith("下段開"))lowerStart=t;
+        if(t.includes("中段")&&t.includes("休息"))hasMidRest=true;
+        if(t.includes("用膳"))hasMeal=true;
+        if(t.includes("小休"))hasRest=true;
+      }
+      const matchTargetLoc=(s)=>{
+        const x=String(s||"").replace(/\s+/g,"");
+        if(!x)return "";
+        if(x.includes("天中")||x.includes("天水圍市中心")||x.includes("天水圍(市中心)")||x.includes("天市")||x.includes("天水圍"))return "天中";
+        if(x.includes("錦上路")||x.includes("錦鐵"))return "錦上路";
+        if(x.includes("朗鐵")||x.includes("朗屏"))return "朗鐵";
+        return "";
+      };
+      const isApLoc=(s)=>{
+        const x=String(s||"").replace(/\s+/g,"").toUpperCase();
+        return Boolean(x&&(x.includes("機場")||x.includes("博覽館")||x.includes("亞博")||x.includes("地面")||x.includes("GTC")||x.includes("客運大樓")||x.includes("港珠澳")||x.includes("大橋")));
+      };
+      const isOtherSt=(s)=>{
+        const x=String(s||"").replace(/\s+/g,"");
+        return Boolean(x&&(x.includes("東涌")||x.includes("逸東")||x.includes("滿東")||x.includes("洪水橋")||x.includes("八鄉")||x.includes("元朗")||x.includes("屯門")||x.includes("廠")));
+      };
+      const isTripCell=(c)=>{
+        const t=(c.text||"").trim(),bg=(c.bg||"").toLowerCase();
+        if(!TIME_RE.test(t))return false;
+        if(t.startsWith("上段")||t.startsWith("下段")||t.startsWith("+2H")||t.startsWith("私"))return false;
+        if(t.includes("用膳")||t.includes("小休")||t.includes("中段"))return false;
+        if(bg==="#1db100"||bg==="#1cae00")return false;
+        return true;
+      };
+      let sameLocMeal="";
+      const firstIdx=bodyCells.findIndex(isTripCell);
+      if(firstIdx>=0){
+        const ft=bodyCells[firstIdx];
+        const ftCol0=(col0Labels[ft.r]||"").replace(/\n/g," ");
+        let firstOrigin=matchTargetLoc(ftCol0);
+        if(!firstOrigin&&!isApLoc(ftCol0)&&!isOtherSt(ftCol0))firstOrigin=matchTargetLoc(startLoc);
+        if(firstOrigin){
+          const ftTxt=(ft.text||"").replace(/\s+/g,"");
+          const nonApDest=/往(?:東涌|逸東|滿東|元朗|洪水橋|屯門|八鄉)/.test(ftTxt);
+          const nextTrip=bodyCells.slice(firstIdx+1).find(isTripCell);
+          const sheetHasAp=(col0Labels||[]).some(l=>isApLoc(l));
+          const goesToAp=!nonApDest&&(isApLoc(ftTxt)||isApLoc(ftCol0)||(nextTrip&&isApLoc(col0Labels[nextTrip.r]||""))||sheetHasAp||/^(A34|A36|A37|E36|E37)$/i.test(curRoute));
+          if(goesToAp){
+            for(let mi=0;mi<bodyCells.length;mi++){
+              const mc=bodyCells[mi],mt=(mc.text||"").trim();
+              if(!mt.includes("用膳"))continue;
+              const mcCol0=(col0Labels[mc.r]||"").replace(/\n/g," ");
+              let mLoc=matchTargetLoc(mt);
+              if(!mLoc&&isApLoc(mt))mLoc="機場";
+              if(!mLoc){
+                mLoc=matchTargetLoc(mcCol0);
+                if(!mLoc&&isApLoc(mcCol0))mLoc="機場";
+                else if(!mLoc&&isOtherSt(mcCol0))mLoc="OTHER";
+              }
+              if(!mLoc){
+                if(mi<firstIdx)mLoc=matchTargetLoc(startLoc);
+                else{
+                  let nxtT=null;
+                  for(let j=mi+1;j<bodyCells.length;j++){
+                    const jt=(bodyCells[j].text||"").trim(),jbg=(bodyCells[j].bg||"").toLowerCase();
+                    if(jt.startsWith("私")||jbg==="#1db100"||jbg==="#1cae00")break;
+                    if(isTripCell(bodyCells[j])){nxtT=bodyCells[j];break;}
+                  }
+                  if(nxtT)mLoc=matchTargetLoc(col0Labels[nxtT.r]||"");
+                  else if(mi===bodyCells.length-1)mLoc=matchTargetLoc(endLoc);
+                }
+              }
+              if(mLoc===firstOrigin){sameLocMeal=firstOrigin;break;}
+            }
+          }
+        }
+      }
+      const splitFlag=Boolean(isSplit||hasMidRest||(upperEnd&&lowerStart));
+      window.parent.postMessage({
+        type:"EASTNOTE_FILL_KLC",
+        data:{
+          route:curRoute,day:curDay,duty:hlDutyName,shift:hlShift||"early",
+          effDate:(curParsed&&curParsed.effDate)||"",
+          isSplit:splitFlag,signIn,upperEnd,lowerStart,endTime,otPay,totalHrs,
+          startLoc,endLoc,hasMeal,hasRest,sameLocMeal
+        }
+      },"*");
+    });
+  }
+  document.getElementById("btnFocusBackTable").addEventListener("click",()=>{setViewMode("table",true);requestAnimationFrame(()=>scrollToHighlighted(false));});
+  document.getElementById("btnFocusPickOther").addEventListener("click",openRouteModal);
+  document.getElementById("focusWrap").scrollTo({top:0});
+}
+
+function toggleHighlight(col,name,shift){
+  if(hlCol===col&&hlShift===shift){clearDutyState();}
+  else{hlCol=col;hlDutyName=name||"";hlShift=shift||null;saveDutyState();}
+  applyHighlight();updateRouteBtn();
+}
+function selectDutyFromPicker(col,name,shift){
+  hlCol=col;hlDutyName=name;hlShift=shift;saveDutyState();
+  applyHighlight();updateRouteBtn();closeModal("routeBackdrop");
+  if(viewMode==="focus")renderFocusView();
+  else scrollToHighlighted(true);
+}
+function jumpWholeShift(shift){
+  clearDutyState();applyHighlight();updateRouteBtn();closeModal("routeBackdrop");
+  const wrap=document.getElementById("sheetWrap");
+  wrap.scrollTo({top:shift==="late"?getNightScrollTop():0,left:0,behavior:"smooth"});
+}
+function applyHighlight(){
+  document.querySelectorAll("#rosterTable td").forEach(td=>{
+    td.classList.remove("hl-col","dim-col","hl-hdr");
+    if(hlCol===null)return;
+    const c=parseInt(td.dataset.col,10),cs=parseInt(td.dataset.cs,10);
+    if(c===0||cs>1)return;
+    if(c===hlCol){td.classList.add("hl-col");if(td.classList.contains("duty-hdr")&&(!hlShift||td.dataset.shift===hlShift))td.classList.add("hl-hdr");}
+    else td.classList.add("dim-col");
+  });
+}
+
+function renderRouteModal(){
+  const dict=I18N[curLang]||I18N["zh-HK"];
+  const sheet=D&&D.s[curRoute+"_"+curDay];
+  const effDate=sheet?sheet[0]:"";
+  document.getElementById("routeModalTitle").textContent=dict.routeModalTitle+"｜"+curRoute;
+  const body=document.getElementById("routeModalBody");body.innerHTML="";
+
+  const rTitle=document.createElement("div");rTitle.className="duty-sec-title";rTitle.textContent=dict.secRoute;body.appendChild(rTitle);
+  const rg=document.createElement("div");rg.className="route-grid";
+  for(const rt of ROUTES){
+    const b=document.createElement("button");
+    b.className="route-pill"+(rt===curRoute?" active":"");
+    b.textContent=rt;
+    b.addEventListener("click",()=>{
+      if(curRoute!==rt){
+        curRoute=rt;clearDutyState();safeSet("klc_en_route",curRoute);
+        renderSheet();document.getElementById("sheetWrap").scrollTo({top:0,left:0});
+      }
+      renderRouteModal();
+    });
+    rg.appendChild(b);
+  }
+  body.appendChild(rg);
+
+  const dr=document.createElement("div");dr.className="modal-day-row";
+  const ds=document.createElement("div");ds.className="modal-day-seg";
+  for(const[dk,dl]of[["MF",dict.dayMF],["SAT",dict.daySAT],["SUN",dict.daySUN]]){
+    const b=document.createElement("button");
+    b.className="modal-day-pill"+(dk===curDay?" active":"");
+    b.textContent=dl;
+    b.addEventListener("click",()=>{
+      if(curDay!==dk){
+        curDay=dk;dayWarnDismissed=false;clearDutyState();safeSet("klc_en_day",curDay);
+        renderSheet();document.getElementById("sheetWrap").scrollTo({top:0,left:0});
+      }
+      renderRouteModal();
+    });
+    ds.appendChild(b);
+  }
+  dr.appendChild(ds);
+  const effSpan=document.createElement("div");effSpan.className="modal-eff";
+  effSpan.textContent=effDate?(effDate+" "+dict.effSuffix):"";
+  dr.appendChild(effSpan);
+  body.appendChild(dr);
+
+  const div=document.createElement("div");div.className="modal-divider";body.appendChild(div);
+
+  const sr=document.createElement("div");sr.className="shift-jump-row";
+  const bE=document.createElement("button");bE.className="shift-jump-btn";bE.textContent=dict.jumpEarlyAll;bE.addEventListener("click",()=>jumpWholeShift("early"));sr.appendChild(bE);
+  const bL=document.createElement("button");bL.className="shift-jump-btn";bL.textContent=dict.jumpLateAll;bL.addEventListener("click",()=>jumpWholeShift("late"));sr.appendChild(bL);
+  body.appendChild(sr);
+
+  const buildSec=(title,list,sh)=>{
+    if(!list.length)return;
+    const h=document.createElement("div");h.className="duty-sec-title";h.textContent=title;body.appendChild(h);
+    const g=document.createElement("div");g.className="duty-grid";
+    for(const item of list){
+      const b=document.createElement("button");
+      b.className="duty-pill"+(hlCol===item.col&&hlShift===sh?" active":"");
+      b.textContent=item.name;
+      b.addEventListener("click",()=>selectDutyFromPicker(item.col,item.name,sh));
+      g.appendChild(b);
+    }
+    body.appendChild(g);
+  };
+  buildSec(dict.earlyDuties,curDuties.early,"early");
+  buildSec(dict.lateDuties,curDuties.late,"late");
+
+  if(hlCol!==null){
+    const clr=document.createElement("button");clr.className="clear-btn";clr.textContent=dict.clearHl;
+    clr.addEventListener("click",()=>{clearDutyState();applyHighlight();updateRouteBtn();closeModal("routeBackdrop");});
+    body.appendChild(clr);
+  }
+}
+
+function openDisclaimerModal(){applyI18n();openModal("discBackdrop");}
+function openRouteModal(){renderRouteModal();openModal("routeBackdrop");}
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+
+// Register SW without forced auto-reload (so user is NEVER interrupted mid-read!)
+function initServiceWorker(){
+  try{
+    if(window.self!==window.top||!("serviceWorker"in navigator)||!location.protocol.startsWith("http"))return;
+    navigator.serviceWorker.register("./sw.js").then(r=>r.update().catch(()=>{})).catch(()=>{});
+  }catch(e){}
+}
+
+if(!location.protocol.startsWith("http")){
+  const lw=document.getElementById("localPickWrap");
+  if(lw)lw.classList.remove("hidden");
+}
+document.getElementById("btnLocalEnc").addEventListener("click",()=>document.getElementById("localEncInput").click());
+document.getElementById("localEncInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const obj=JSON.parse(await f.text());
+    if(!obj||!obj.s||!obj.iv||!obj.c)throw new Error();
+    localOverrideEnc=obj;
+    document.getElementById("btnLocalEnc").textContent="✅ 已載入："+f.name+" (v"+(obj.v||"?")+")";
+    setLockMsg("已載入資料檔，請貼上 20 位通行碼",true);
+  }catch(err){
+    setLockMsg("檔案格式不符，請揀選 data.enc.json",false);
+  }
+});
+
+document.getElementById("btnUnlock").addEventListener("click",handleUnlock);
+document.getElementById("pwInput").addEventListener("keydown",e=>{if(e.key==="Enter")handleUnlock();});
+document.getElementById("btnTogglePw").addEventListener("click",()=>{const i=document.getElementById("pwInput");i.type=i.type==="password"?"text":"password";});
+document.getElementById("btnLockLogout").addEventListener("click",()=>lockApp("已鎖定並清除本機通行碼",true));
+document.getElementById("btnForceCache").addEventListener("click",forceClearCachePreservePrefs);
+document.getElementById("btnShowDisc").addEventListener("click",()=>{closeModal("setBackdrop");openDisclaimerModal();});
+document.getElementById("btnAgreeDisc").addEventListener("click",()=>{
+  safeSet("en_disc_v2","1");closeModal("discBackdrop");
+  if(pendingWhatsNew){pendingWhatsNew=false;checkAndShowWhatsNew();}
+});
+document.getElementById("btnCloseWn").addEventListener("click",()=>{
+  safeSet("en_seen_ver",APP_VERSION+"_"+(curDataVer||APP_VERSION));
+  closeModal("wnBackdrop");
+});
+document.getElementById("btnApplyUpdate").addEventListener("click",applyPendingUpdate);
+document.getElementById("btnLaterUpdate").addEventListener("click",()=>{
+  if(pendingUpdateInfo)updateDismissedVer=pendingUpdateInfo.sig;
+  document.getElementById("updateBar").classList.add("hidden");
+});
+
+document.getElementById("btnModeToggle").addEventListener("click",()=>{
+  const next=viewMode==="focus"?"table":"focus";
+  setViewMode(next,true);
+  if(next==="table")requestAnimationFrame(()=>scrollToHighlighted(false));
+});
+document.getElementById("btnSwitchToday").addEventListener("click",()=>{
+  curDay=getTodayDayKey();dayWarnDismissed=false;clearDutyState();safeSet("klc_en_day",curDay);
+  renderSheet();document.getElementById("sheetWrap").scrollTo({top:0,left:0});
+});
+document.getElementById("btnDismissDay").addEventListener("click",()=>{dayWarnDismissed=true;updateDayAlert();});
+document.getElementById("chkAutoDay").addEventListener("change",e=>{
+  autoDayOnLaunch=e.target.checked;safeSet("klc_en_auto_day",autoDayOnLaunch?"1":"0");
+});
+
+document.getElementById("dayBtns").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;curDay=b.dataset.day;dayWarnDismissed=false;clearDutyState();safeSet("klc_en_day",curDay);renderSheet();document.getElementById("sheetWrap").scrollTo({top:0,left:0});});
+document.getElementById("btnRoutePick").addEventListener("click",openRouteModal);
+document.getElementById("closeRouteModal").addEventListener("click",()=>closeModal("routeBackdrop"));
+document.getElementById("routeBackdrop").addEventListener("click",e=>{if(e.target.id==="routeBackdrop")closeModal("routeBackdrop");});
+document.getElementById("closeHoModal").addEventListener("click",()=>closeModal("hoBackdrop"));
+document.getElementById("hoBackdrop").addEventListener("click",e=>{if(e.target.id==="hoBackdrop")closeModal("hoBackdrop");});
+document.getElementById("btnSettings").addEventListener("click",()=>{renderChangelogInSettings();openModal("setBackdrop");});
+document.getElementById("closeSetModal").addEventListener("click",()=>closeModal("setBackdrop"));
+document.getElementById("setBackdrop").addEventListener("click",e=>{if(e.target.id==="setBackdrop")closeModal("setBackdrop");});
+document.getElementById("fontOpts").addEventListener("click",e=>{const b=e.target.closest("[data-font]");if(!b)return;curFont=b.dataset.font;safeSet("klc_en_font",curFont);applyThemeAndFont();});
+document.getElementById("langOpts").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;curLang=b.dataset.lang;safeSet("klc_en_lang",curLang);applyThemeAndFont();applyI18n();renderSheet();});
+document.getElementById("themeOpts").addEventListener("click",e=>{const b=e.target.closest("[data-theme]");if(!b)return;curTheme=b.dataset.theme;safeSet("klc_en_theme",curTheme);applyThemeAndFont();renderSheet();});
+document.getElementById("btnManualCheck").addEventListener("click",()=>checkSyncUpdate(true));
+if(sysDarkMQ&&sysDarkMQ.addEventListener)sysDarkMQ.addEventListener("change",()=>{if(curTheme==="auto"){applyThemeAndFont();renderSheet();}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D){updateDayAlert();checkSyncUpdate(false);}});
+
+applyThemeAndFont();initServiceWorker();tryAutoUnlock();
+try{const u=sessionStorage.getItem("en_updated_ver");if(u){sessionStorage.removeItem("en_updated_ver");const dict=I18N[curLang]||I18N["zh-HK"];setTimeout(()=>showToast(dict.updatedToast+u),500);}}catch(e){}
+
+// === KLC × 東方筆記 雙向橋接（主題、字體與獨立版 e-memo 設定完全隔離；通行碼與主倉資料共用） ===
+window.addEventListener("message", async function(ev){
+  const msg=ev.data;
+  if(!msg||typeof msg!=="object")return;
+  if(msg.type==="KLC_UNLOCK_SYNC"&&msg.pass){
+    if(D)return;
+    try{
+      const encObj=localOverrideEnc||await fetchEncryptedBlob(false);
+      const payload=await decryptPayload(encObj,msg.pass);
+      activePass=msg.pass;
+      if(msg.remember){
+        safeSet("en_pass",msg.pass);
+        safeSet("en_enc_cache",JSON.stringify(encObj));
+      }
+      mountDecrypted(payload,encObj.v,true);
+    }catch(e){}
+  }else if(msg.type==="KLC_RELOAD_DATA"&&activePass){
+    try{
+      const encObj=await fetchEncryptedBlob(true);
+      const payload=await decryptPayload(encObj,activePass);
+      if(safeGet("en_pass",""))safeSet("en_enc_cache",JSON.stringify(encObj));
+      mountDecrypted(payload,encObj.v,false);
+    }catch(e){}
+  }else if(msg.type==="KLC_JUMP_DUTY"&&D){
+    const rt=msg.route,dk=msg.day,dt=msg.duty,sh=msg.shift;
+    let changed=false;
+    if(rt&&ROUTES.includes(rt)&&curRoute!==rt){curRoute=rt;safeSet("klc_en_route",curRoute);changed=true;}
+    if(dk&&["MF","SAT","SUN"].includes(dk)&&curDay!==dk){curDay=dk;dayWarnDismissed=false;safeSet("klc_en_day",curDay);changed=true;}
+    if(changed)renderSheet();
+    if(dt){
+      const list=sh==="late"?curDuties.late:curDuties.early;
+      let found=list.find(x=>x.name===dt);
+      let useShift=sh==="late"?"late":"early";
+      if(!found){
+        const alt=useShift==="late"?curDuties.early:curDuties.late;
+        found=alt.find(x=>x.name===dt);
+        if(found)useShift=useShift==="late"?"early":"late";
+      }
+      if(found){
+        hlCol=found.col;hlDutyName=found.name;hlShift=useShift;saveDutyState();
+        applyHighlight();updateRouteBtn();
+        setViewMode("focus",true);
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
