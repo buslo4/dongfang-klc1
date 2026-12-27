@@ -20,8 +20,8 @@
 'use strict';
 
 const SW_VERSION = '1.0.0';
-const CACHE_PREFIX = 'dongfang-klc-v137-';
-const CACHE_NAME = CACHE_PREFIX + 'shell-v1';
+const CACHE_PREFIX = 'dongfang-klc-';
+const CACHE_NAME = CACHE_PREFIX + 'v137-flat-v1';
 
 // 全部用相對範圍路徑，確保相容 GitHub Pages 子路徑（例如 /KCSimBusLo/）
 const SCOPE_URL = self.registration.scope;
@@ -140,7 +140,7 @@ function replyToClient(event, payload) {
 
 function isEastNotePath(url) {
   const p = url.pathname.toLowerCase();
-  return p.includes('/eastnote/') || p.includes('/e-memo/');
+  return p.endsWith('/eastnote.html') || p.endsWith('/data.enc.json') || p.endsWith('/eastnote-version.json') || p.includes('/eastnote/') || p.includes('/e-memo/');
 }
 function isAppShellRequest(request, url) {
   if (isEastNotePath(url)) return false;
@@ -202,7 +202,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 1.5) 東方筆記模組 (/eastnote/ 與主倉 /e-memo/ data.enc.json)：Network-First，離線退回快取
-  if (isEastNotePath(url) && (lowerPath.endsWith('/index.html') || lowerPath.endsWith('/data.enc.json'))) {
+  if (isEastNotePath(url) && (lowerPath.endsWith('/eastnote.html') || lowerPath.endsWith('/index.html') || lowerPath.endsWith('/data.enc.json') || lowerPath.endsWith('/eastnote-version.json'))) {
     event.respondWith(
       (async () => {
         const cleanKey = url.origin + url.pathname;

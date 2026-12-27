@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="東方KLC" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.37" />
+  <meta name="app-version" content="1.38" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>東方KLC (v1.37)</title>
-  <script type="application/json" id="app-changelog-data">{"version": "1.37", "date": "2026-12-26", "items": ["升級「東方KLC」專屬雙重標誌圖示：巴士車頭牌 K 字旁加入東方筆記金框 Logo，並保留左下司機位暖金人形剪影（桌面 PWA 圖示及頂部徽章同步更新）", "新增「🍱 同地點食飯自動加『飯』字」功能：從師父表揀選或帶入字軌時，若第一程由天中／錦上路／朗鐵開入機場，且當日於同地點用膳，即自動於備註加上「飯」字並於簡易月曆標示「飯」徽章（可於「設定及備份」隨時開／關）", "優化「揀師父表」與生效日同步：支援自動顯示同地點用膳「飯」提示，且保留備註與師父表之綁定狀態"]}</script>
+  <title>東方KLC (v1.38)</title>
+  <script type="application/json" id="app-changelog-data">{"version": "1.38", "date": "2026-12-27", "items": ["月結統計頁新增左右掃切換功能：喺「本月」分頁右推上個月、左拉下個月（同步頂部月份欄與滑動動畫）；切換至「全年 (1-12月)」或「課稅年度 (4-3月)」時亦支援左右掃切換上／下一個年度", "設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -568,6 +568,7 @@
     @keyframes slideFromRight { from { opacity: 0.55; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
     .slide-prev { animation: slideFromLeft 0.2s ease-out; }
     .slide-next { animation: slideFromRight 0.2s ease-out; }
+    #tabStats { min-height: calc(100dvh - 200px); }
 
     /* === KLC v1.34 × 東方筆記 v2.2.4 方案 A v1.36 合體樣式 === */
     body.tab-duty-active { padding-bottom: calc(64px + env(safe-area-inset-bottom)); overflow: hidden; }
@@ -636,7 +637,7 @@
         <div class="bus-badge" aria-hidden="true" style="padding:0;overflow:hidden;border:1.5px solid rgba(251,191,36,0.55);background:#041a14;"><img src="data:image/png;base64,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" alt="東方KLC" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
         <div style="min-width:0;">
           <h1 class="brand-title">東方KLC</h1>
-          <p class="brand-sub">東方KLC × 東方筆記 (v1.37)</p>
+          <p class="brand-sub">東方KLC × 東方筆記 (v1.38)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -815,7 +816,7 @@
 
     <!-- Tab: 師父表 (東方筆記 v2.2.4 原版內嵌，主倉 buslo4.github.io/e-memo，外觀獨立) -->
     <main id="tabDuty" class="hidden">
-      <iframe id="eastnoteFrame" src="./eastnote/index.html" title="東方筆記 v2.2.4"></iframe>
+      <iframe id="eastnoteFrame" src="./eastnote.html" title="東方筆記 v2.2.4"></iframe>
     </main>
 
     <!-- Tab 3: 設定及備份 -->
@@ -853,7 +854,7 @@
           <div id="pillBackGuard" class="sw-pill"><div class="sw-dot"></div></div>
         </button>
         <button type="button" id="togSwipeMonth" class="toggle-row" onclick="toggleCfg('swipeMonth')">
-          <div><strong style="display:block;font-size:0.9em;">👆 左右掃切換月份</strong><span style="font-size:0.75em;color:var(--text-muted);">主畫面右推上個月、左拉下個月（可隨時關閉）</span></div>
+          <div><strong style="display:block;font-size:0.9em;">👆 左右掃切換月份</strong><span style="font-size:0.75em;color:var(--text-muted);">更表計糧及月結統計頁右推上個月／上一年、左拉下個月／下一年（可隨時關閉）</span></div>
           <div id="pillSwipeMonth" class="sw-pill"><div class="sw-dot"></div></div>
         </button>
         <button type="button" id="togAutoMealTag" class="toggle-row" onclick="toggleCfg('autoMealTag')">
@@ -865,7 +866,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.37</span>
+          <span class="badge b-emerald tabular">v1.38</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:4px;">離線鎖版：檢查中...</div>
@@ -1123,7 +1124,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.37)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.38)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1191,7 +1192,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.37)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.38)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1249,11 +1250,18 @@
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'dfklc_v1_last_version';
     const UI_PREFS_KEY = 'dfklc_v1_ui_prefs';
-    const APP_VERSION = '1.37';
+    const APP_VERSION = '1.38';
 
     const APP_CHANGELOG = [
       {
-        version: '1.37', date: '2026-12-26', tag: '最新版',
+        version: '1.38', date: '2026-12-27', tag: '最新版',
+        items: [
+          '月結統計頁新增左右掃切換功能：喺「本月」右推上個月、左拉下個月；「全年」及「課稅年度」亦支援左右掃切換上／下一個年度',
+          '設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關'
+        ]
+      },
+      {
+        version: '1.37', date: '2026-12-26', tag: '歷史版本',
         items: [
           '升級「東方KLC」專屬圖示：車頭牌 K 字旁加入東方筆記金框 Logo，同時保留左下司機位人形剪影',
           '新增「🍱 同地點食飯自動加『飯』字」：第一程由天中／錦上路／朗鐵開入機場且當日於同地點用膳時，自動於備註加上「飯」字並於簡易月曆標示（可於設定頁隨時開／關）',
@@ -3078,80 +3086,108 @@
       });
     }
 
-    // Horizontal swipe on main schedule view to switch months (right -> prev month, left -> next month)
+    // Horizontal swipe on schedule & stats views to switch months / years (right -> prev, left -> next)
     function setupSwipeMonth() {
-      const area = document.getElementById('tabSchedule');
       const pill = document.getElementById('swipePill');
-      if (!area || !pill) return;
+      if (!pill) return;
       const EDGE_GUARD = 22;
       const THRESHOLD = 68;
-      let sx = 0, sy = 0, lastDx = 0, mode = ''; // '', 'h', 'v'
 
-      const hidePill = () => {
-        pill.classList.remove('show', 'ready');
-        mode = ''; lastDx = 0;
-      };
-      const targetYmText = (delta) => {
-        let ny = S.year, nm = S.month + delta;
-        if (nm > 12) { nm = 1; ny++; }
-        if (nm < 1) { nm = 12; ny--; }
-        const label = delta < 0 ? `‹ 上個月：${ny}年${nm}月` : `下個月：${ny}年${nm}月 ›`;
+      const targetSwipeText = (tabName, delta) => {
+        let label = '';
+        if (tabName === 'stats' && statsScope === 'year') {
+          const ny = stYear + delta;
+          label = delta < 0 ? `‹ 上一年：${ny}年` : `下一年：${ny}年 ›`;
+        } else if (tabName === 'stats' && statsScope === 'tax') {
+          const ny = stTaxY + delta;
+          const taxStr = `${ny}/${String(ny + 1).slice(2)}`;
+          label = delta < 0 ? `‹ 上個課稅年度：${taxStr}` : `下個課稅年度：${taxStr} ›`;
+        } else {
+          let ny = S.year, nm = S.month + delta;
+          if (nm > 12) { nm = 1; ny++; }
+          if (nm < 1) { nm = 12; ny--; }
+          label = delta < 0 ? `‹ 上個月：${ny}年${nm}月` : `下個月：${ny}年${nm}月 ›`;
+        }
         return S.cfg.lang === 'zh-Hans' ? t2s(label) : label;
       };
 
-      area.addEventListener('touchstart', (e) => {
-        if (S.cfg.swipeMonth === false || curTab !== 'schedule' || multi) return;
-        if (document.querySelector('.modal-bg.open')) return;
-        if (!e.touches || e.touches.length !== 1) return;
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-        const t = e.touches[0];
-        if (t.clientX < EDGE_GUARD || t.clientX > window.innerWidth - EDGE_GUARD) return;
-        sx = t.clientX; sy = t.clientY; lastDx = 0; mode = '';
-      }, { passive: true });
-
-      area.addEventListener('touchmove', (e) => {
-        if (!sx && !sy) return;
-        if (S.cfg.swipeMonth === false || curTab !== 'schedule' || multi || !e.touches || e.touches.length !== 1) {
-          hidePill(); sx = sy = 0; return;
-        }
-        const t = e.touches[0];
-        const dx = t.clientX - sx, dy = t.clientY - sy;
-        if (!mode) {
-          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
-          if (Math.abs(dy) > Math.abs(dx) * 0.85) { mode = 'v'; return; }
-          mode = 'h';
-          lpEnd(); // Cancel long-press if user is swiping horizontally
-        }
-        if (mode !== 'h') return;
-        lastDx = dx;
-        const dir = dx > 0 ? -1 : 1; // Right push -> previous month; Left pull -> next month
-        pill.textContent = targetYmText(dir);
-        pill.classList.add('show');
-        pill.classList.toggle('ready', Math.abs(dx) >= THRESHOLD);
-      }, { passive: true });
-
-      const finishSwipe = () => {
-        if (mode === 'h' && Math.abs(lastDx) >= THRESHOLD && S.cfg.swipeMonth !== false && curTab === 'schedule' && !multi) {
-          const dir = lastDx > 0 ? -1 : 1;
-          hidePill(); sx = sy = 0;
-          try { navigator.vibrate?.(18); } catch (err) {}
-          changeMonth(dir);
-          const animEl = document.getElementById(S.cfg.view === 'simple' ? 'calWrap' : 'dayList');
-          if (animEl) {
-            const cls = dir < 0 ? 'slide-prev' : 'slide-next';
-            animEl.classList.remove('slide-prev', 'slide-next');
-            void animEl.offsetWidth;
-            animEl.classList.add(cls);
-            setTimeout(() => animEl.classList.remove(cls), 240);
-          }
-          return;
-        }
-        hidePill(); sx = sy = 0;
+      const playSlideAnim = (animEl, dir) => {
+        if (!animEl) return;
+        const cls = dir < 0 ? 'slide-prev' : 'slide-next';
+        animEl.classList.remove('slide-prev', 'slide-next');
+        void animEl.offsetWidth;
+        animEl.classList.add(cls);
+        setTimeout(() => animEl.classList.remove(cls), 240);
       };
 
-      area.addEventListener('touchend', finishSwipe, { passive: true });
-      area.addEventListener('touchcancel', () => { hidePill(); sx = sy = 0; }, { passive: true });
+      const bindSwipeArea = (area, tabName) => {
+        if (!area) return;
+        let sx = 0, sy = 0, lastDx = 0, mode = ''; // '', 'h', 'v'
+
+        const hidePill = () => {
+          pill.classList.remove('show', 'ready');
+          mode = ''; lastDx = 0;
+        };
+
+        area.addEventListener('touchstart', (e) => {
+          if (S.cfg.swipeMonth === false || curTab !== tabName) return;
+          if (tabName === 'schedule' && multi) return;
+          if (document.querySelector('.modal-bg.open')) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          const t = e.touches[0];
+          if (t.clientX < EDGE_GUARD || t.clientX > window.innerWidth - EDGE_GUARD) return;
+          sx = t.clientX; sy = t.clientY; lastDx = 0; mode = '';
+        }, { passive: true });
+
+        area.addEventListener('touchmove', (e) => {
+          if (!sx && !sy) return;
+          if (S.cfg.swipeMonth === false || curTab !== tabName || (tabName === 'schedule' && multi) || !e.touches || e.touches.length !== 1) {
+            hidePill(); sx = sy = 0; return;
+          }
+          const t = e.touches[0];
+          const dx = t.clientX - sx, dy = t.clientY - sy;
+          if (!mode) {
+            if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+            if (Math.abs(dy) > Math.abs(dx) * 0.85) { mode = 'v'; return; }
+            mode = 'h';
+            if (tabName === 'schedule') lpEnd(); // Cancel long-press if user is swiping horizontally
+          }
+          if (mode !== 'h') return;
+          lastDx = dx;
+          const dir = dx > 0 ? -1 : 1; // Right push -> previous; Left pull -> next
+          pill.textContent = targetSwipeText(tabName, dir);
+          pill.classList.add('show');
+          pill.classList.toggle('ready', Math.abs(dx) >= THRESHOLD);
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (mode === 'h' && Math.abs(lastDx) >= THRESHOLD && S.cfg.swipeMonth !== false && curTab === tabName && !(tabName === 'schedule' && multi)) {
+            const dir = lastDx > 0 ? -1 : 1;
+            hidePill(); sx = sy = 0;
+            try { navigator.vibrate?.(18); } catch (err) {}
+            if (tabName === 'stats' && statsScope !== 'month') {
+              changeStatsYear(dir);
+              playSlideAnim(document.getElementById('statsYearPanel'), dir);
+            } else {
+              changeMonth(dir);
+              const animEl = tabName === 'schedule'
+                ? document.getElementById(S.cfg.view === 'simple' ? 'calWrap' : 'dayList')
+                : document.getElementById('statsMonthPanel');
+              playSlideAnim(animEl, dir);
+            }
+            return;
+          }
+          hidePill(); sx = sy = 0;
+        };
+
+        area.addEventListener('touchend', finishSwipe, { passive: true });
+        area.addEventListener('touchcancel', () => { hidePill(); sx = sy = 0; }, { passive: true });
+      };
+
+      bindSwipeArea(document.getElementById('tabSchedule'), 'schedule');
+      bindSwipeArea(document.getElementById('tabStats'), 'stats');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3205,7 +3241,7 @@
     // =========================================================================
     const EN_REMOTE_BASE = 'https://buslo4.github.io/e-memo';
     const EN_REMOTE_DATA_URL = EN_REMOTE_BASE + '/data.enc.json';
-    const EN_LOCAL_DATA_URL = './eastnote/data.enc.json';
+    const EN_LOCAL_DATA_URL = './data.enc.json';
     const EN_B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
     function enFb62(s) { let v = 0; for (let i = 0; i < s.length; i++) v = v * 62 + EN_B62.indexOf(s[i]); return v; }
     function enB64ToBytes(b64) { const bin = atob(b64), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
