@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="東方KLC" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.38" />
+  <meta name="app-version" content="1.39" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>東方KLC (v1.38)</title>
-  <script type="application/json" id="app-changelog-data">{"version": "1.38", "date": "2026-12-27", "items": ["月結統計頁新增左右掃切換功能：喺「本月」分頁右推上個月、左拉下個月（同步頂部月份欄與滑動動畫）；切換至「全年 (1-12月)」或「課稅年度 (4-3月)」時亦支援左右掃切換上／下一個年度", "設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關"]}</script>
+  <title>東方KLC (v1.39)</title>
+  <script type="application/json" id="app-changelog-data">{"version": "1.39", "date": "2026-12-28", "items": ["新增每月「🚌 行車時數」及「🧾 糧單薪金（未扣 MPF）」紀錄：支援一撳 MPF 開關即時換算扣減後實收、自動對比預計人工差額，並計算實際行車性價比（實際人工 ÷ 行車時數）", "月結統計頁新增「🔮 預計人工 / 🧾 真實糧單」切換（本月、全年 1-12月、課稅年度 4-3月及 CSV 匯出同步適用），並內置 MPF 快捷切換與年度平均行車性價比統計", "新增「⏰ 開工鬧鐘提醒」小幫手：可自訂開工前響鬧時間（預設提早 2 小時），自動換算未來返工日鬧鐘時間，支援一鍵匯出 .ics 日曆提醒檔及複製鬧鐘清單（可直接貼去 Gemini 幫你較手機原生鬧鐘）"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -569,6 +569,37 @@
     .slide-prev { animation: slideFromLeft 0.2s ease-out; }
     .slide-next { animation: slideFromRight 0.2s ease-out; }
     #tabStats { min-height: calc(100dvh - 200px); }
+    .actual-bar {
+      margin-top: 9px; padding: 8px 10px; border-radius: 10px; width: 100%; text-align: left;
+      background: rgba(16, 185, 129, 0.10); border: 1px dashed rgba(52, 211, 153, 0.45);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-main);
+    }
+    .actual-bar.has-val { background: var(--bg-input); border-style: solid; border-color: rgba(245, 158, 11, 0.48); }
+    .actual-bar:active { transform: scale(0.99); }
+    .actual-bar-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .actual-bar-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8em; font-weight: 800; }
+    .actual-bar-sub { font-size: 0.74em; color: var(--text-sub); font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .src-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .mpf-chip-btn {
+      font-size: 0.74em; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--text-sub);
+    }
+    .mpf-chip-btn.on { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .ratio-hero {
+      margin-top: 8px; padding: 10px 11px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.10));
+      border: 1px solid rgba(52,211,153,0.42);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .alarm-list { display: flex; flex-direction: column; gap: 6px; max-height: 36dvh; overflow-y: auto; margin: 9px 0 11px; }
+    .alarm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border);
+    }
+    .alarm-time-pill {
+      font-size: 0.9em; font-weight: 900; padding: 4px 8px; border-radius: 8px;
+      background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); white-space: nowrap;
+    }
 
     /* === KLC v1.34 × 東方筆記 v2.2.4 方案 A v1.36 合體樣式 === */
     body.tab-duty-active { padding-bottom: calc(64px + env(safe-area-inset-bottom)); overflow: hidden; }
@@ -637,7 +668,7 @@
         <div class="bus-badge" aria-hidden="true" style="padding:0;overflow:hidden;border:1.5px solid rgba(251,191,36,0.55);background:#041a14;"><img src="data:image/png;base64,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" alt="東方KLC" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
         <div style="min-width:0;">
           <h1 class="brand-title">東方KLC</h1>
-          <p class="brand-sub">東方KLC × 東方筆記 (v1.38)</p>
+          <p class="brand-sub">東方KLC × 東方筆記 (v1.39)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -722,12 +753,21 @@
             <button type="button" id="bCust" class="bonus-pill" onclick="openBonusModal()">自訂</button>
           </div>
         </div>
+
+        <button type="button" id="actualBar" class="actual-bar" onclick="openActualModal()">
+          <div class="actual-bar-main">
+            <div id="actualBarTop" class="actual-bar-line">🧾 輸入本月糧單 / 行車時數（對數・睇性價比）</div>
+            <div id="actualBarSub" class="actual-bar-sub hidden"></div>
+          </div>
+          <span class="pill-btn amber" style="font-size:0.74em; padding:4px 8px;">✎ 對數</span>
+        </button>
       </section>
 
       <div class="toolbar">
         <div style="display:flex; gap:6px;">
           <button type="button" id="viewBtn" class="tool-btn view-seg" onclick="toggleView()" aria-label="切換詳盡列表或簡易月曆"><span id="vsD" class="vs-opt on">詳</span><span class="vs-sep">/</span><span id="vsS" class="vs-opt">簡</span></button>
           <button type="button" id="multiBtn" class="tool-btn" onclick="toggleMulti()">☑️ 選擇多項</button>
+          <button type="button" id="alarmBtn" class="tool-btn" onclick="openAlarmModal()">⏰ 鬧鐘</button>
         </div>
         <span id="viewHint" style="font-size:0.76em; color:var(--text-muted); font-weight:700;">長按1.5秒多選</span>
       </div>
@@ -749,28 +789,63 @@
 
     <!-- Tab 2: 月結統計 -->
     <main id="tabStats" class="hidden">
-      <div class="grid-3" style="margin-bottom:10px;">
+      <div class="grid-3" style="margin-bottom:8px;">
         <button type="button" id="scMonth" class="seg-btn active" onclick="setStatsScope('month')">本月</button>
         <button type="button" id="scYear" class="seg-btn" onclick="setStatsScope('year')">全年 (1-12月)</button>
         <button type="button" id="scTax" class="seg-btn" onclick="setStatsScope('tax')">課稅年度 (4-3月)</button>
       </div>
+      <div class="src-bar">
+        <button type="button" id="srcEstBtn" class="seg-btn active" onclick="setStatsPaySrc('est')">🔮 預計人工</button>
+        <button type="button" id="srcActBtn" class="seg-btn" onclick="setStatsPaySrc('actual')">🧾 真實糧單</button>
+      </div>
 
       <div id="statsMonthPanel">
         <section class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h2 style="font-size:1.02em; font-weight:900; margin:0;">📊 本月薪金明細</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <h2 style="font-size:1.02em; font-weight:900; margin:0;">🚌 糧單對數與行車性價比</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <button type="button" id="stMpfChip" class="mpf-chip-btn" onclick="toggleMpf()">☐ 扣MPF</button>
+              <button type="button" class="pill-btn amber" style="font-size:0.74em; padding:4px 9px;" onclick="openActualModal()">✎ 輸入 / 修改</button>
+            </div>
+          </div>
+          <div class="stat-row"><span>本月行車時數</span><strong id="stDriveHrs" class="tabular" style="color:var(--sky);">未輸入</strong></div>
+          <div class="stat-row"><span id="stActPayLbl">糧單薪金（未扣MPF）</span><strong id="stActPay" class="tabular">未輸入</strong></div>
+          <div class="stat-row" id="stActMpfRow"><span>糧單 MPF 扣減 (5%, 上限$1,500)</span><strong id="stActMpf" class="tabular" style="color:var(--coral);">-$0.00</strong></div>
+          <div class="stat-row"><span id="stDiffLbl">與預計人工差額</span><strong id="stDiff" class="tabular">--</strong></div>
+          <div class="ratio-hero">
+            <div>
+              <div id="stRatioLbl" style="font-size:0.78em; font-weight:800; color:var(--text-sub);">🔥 行車性價比（實際人工 ÷ 行車時數）</div>
+              <div id="stRatioSub" style="font-size:0.72em; color:var(--text-muted); margin-top:2px;">總工時均薪：--</div>
+            </div>
+            <strong id="stDriveRate" class="tabular" style="font-size:1.22em; font-weight:900; color:var(--emerald-bright);">--</strong>
+          </div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <h2 style="font-size:1.02em; font-weight:900; margin:0;">📊 本月薪金明細</h2>
+              <span id="stSrcBadge" class="badge b-sky">預計人工</span>
+            </div>
             <button type="button" class="pill-btn" style="background:var(--emerald); color:#041a14; border-color:var(--emerald);" onclick="exportCSV('month')">📥 匯出 CSV</button>
           </div>
+          <div id="stNoActualHint" class="hidden" style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.45); border-radius:9px; padding:7px 9px; margin-bottom:8px; font-size:0.76em; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span>本月未輸入真實糧單，暫按預計人工顯示</span>
+            <button type="button" class="pill-btn amber" style="font-size:0.92em; padding:3px 8px;" onclick="openActualModal()">立即輸入</button>
+          </div>
           <div class="stat-row"><span>出勤日數 / 總工時</span><strong id="stDays" class="tabular"></strong></div>
-          <div class="stat-row"><span>底薪 / 基本工資</span><strong id="stBase" class="tabular"></strong></div>
+          <div class="stat-row"><span>底薪 / 基本工資（預計）</span><strong id="stBase" class="tabular"></strong></div>
           <div class="stat-row"><span>超時補水（含飯鐘轉小休/雙補水）</span><strong id="stOt" class="tabular" style="color:var(--emerald-bright);"></strong></div>
-          <div class="stat-row"><span>津貼總計</span><strong id="stAllow" class="tabular" style="color:var(--sky);"></strong></div>
+          <div class="stat-row"><span>津貼總計（預計）</span><strong id="stAllow" class="tabular" style="color:var(--sky);"></strong></div>
           <div class="stat-row"><span>本月獎金</span><strong id="stBonus" class="tabular" style="color:var(--amber);"></strong></div>
           <div class="stat-row"><span>713 法假/大假補差</span><strong id="st713" class="tabular" style="color:var(--emerald-bright);"></strong></div>
           <div class="stat-row"><span>有薪病假 (底薪4/5 調整)</span><strong id="stSick" class="tabular" style="color:var(--amber);"></strong></div>
           <div class="stat-row"><span>估算 713 ADW 日薪</span><strong id="stAdw" class="tabular"></strong></div>
-          <div class="stat-row"><span>預計 MPF 扣減</span><strong id="stMpf" class="tabular" style="color:var(--coral);"></strong></div>
-          <div class="stat-row" style="font-size:1.04em;"><strong>本月預計實收</strong><strong id="stNet" class="tabular" style="color:var(--emerald-bright);"></strong></div>
+          <div class="stat-row"><span id="stGrossRowLbl">本月預計稅前總收入</span><strong id="stGross" class="tabular"></strong></div>
+          <div class="stat-row"><span id="stMpfRowLbl">預計 MPF 扣減</span><strong id="stMpf" class="tabular" style="color:var(--coral);"></strong></div>
+          <div class="stat-row" style="font-size:1.04em;"><strong id="stNetRowLbl">本月預計實收</strong><strong id="stNet" class="tabular" style="color:var(--emerald-bright);"></strong></div>
         </section>
         <section class="card">
           <h2 style="font-size:0.98em; font-weight:900; margin:0 0 8px;">📌 津貼與標記次數</h2>
@@ -802,10 +877,13 @@
             <button type="button" id="yrRecBtn" class="seg-btn active" onclick="setYrMode('recorded')">只計有紀錄月份</button>
             <button type="button" id="yrAllBtn" class="seg-btn" onclick="setYrMode('all12')">計足12個月底薪</button>
           </div>
-          <div class="stat-row"><span>年度總收入（稅前）</span><strong id="yrGross" class="tabular" style="color:var(--emerald-bright);"></strong></div>
-          <div class="stat-row"><span>年度實收（扣MPF後）</span><strong id="yrNet" class="tabular"></strong></div>
+          <div id="yrSrcNote" class="hidden" style="font-size:0.75em; color:var(--amber); background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:8px; padding:6px 9px; margin-bottom:8px;"></div>
+          <div class="stat-row"><span id="yrGrossLbl">年度總收入（稅前）</span><strong id="yrGross" class="tabular" style="color:var(--emerald-bright);"></strong></div>
+          <div class="stat-row"><span id="yrNetLbl">年度實收（扣MPF後）</span><strong id="yrNet" class="tabular"></strong></div>
           <div class="stat-row"><span>出勤日數 / 總工時</span><strong id="yrDH" class="tabular"></strong></div>
-          <div class="stat-row"><span>超時補水 / 津貼獎金</span><strong id="yrOtA" class="tabular" style="color:var(--amber);"></strong></div>
+          <div class="stat-row"><span>總行車時數</span><strong id="yrDriveHrs" class="tabular" style="color:var(--sky);">未輸入</strong></div>
+          <div class="stat-row"><span id="yrDriveRateLbl">🔥 平均行車性價比（人工 ÷ 行車時數）</span><strong id="yrDriveRate" class="tabular" style="color:var(--emerald-bright);">--</strong></div>
+          <div class="stat-row"><span>超時補水 / 津貼獎金（預計拆項）</span><strong id="yrOtA" class="tabular" style="color:var(--amber);"></strong></div>
         </section>
         <section class="card">
           <h2 style="font-size:0.96em; font-weight:900; margin:0 0 8px;">📅 12 個月明細（點擊跳轉）</h2>
@@ -866,7 +944,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.38</span>
+          <span class="badge b-emerald tabular">v1.39</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:4px;">離線鎖版：檢查中...</div>
@@ -920,6 +998,7 @@
           <button type="button" class="btn-full btn-out" onclick="openModal('guideModal')">📖 安裝教學</button>
           <button type="button" class="btn-full btn-out" onclick="openWizard()">📜 設定精靈</button>
         </div>
+        <button type="button" class="btn-full btn-out" style="margin-top:8px; color:var(--amber); border-color:rgba(245,158,11,0.45);" onclick="openAlarmModal()">⏰ 開工鬧鐘提醒設定與匯出 (.ics)</button>
         <button type="button" class="btn-full btn-red-soft" style="margin-top:8px;" onclick="openResetModal()">🗑️ 重設所有資料（底薪歸 $0）</button>
       </section>
     </main>
@@ -1124,7 +1203,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.38)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.39)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1152,6 +1231,74 @@
         <p style="font-size:0.74em; color:var(--text-muted); margin:6px 0 0;">自動套用 2027 年日薪員工 13 個雙補水日（與月薪／時薪版分開）。</p>
       </div>
       <button type="button" class="btn-full btn-em" style="margin-top:12px;" onclick="confirmWizard()">✓ 同意免責聲明並開始</button>
+    </div>
+  </div>
+
+  <!-- Monthly Actual Payslip & Driving Hours Modal -->
+  <div id="actualModal" class="modal-bg center" onclick="if(event.target===this) closeModal('actualModal')">
+    <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
+      <div class="sheet-head">
+        <h3 id="actModalTitle" class="sheet-title">🧾 本月糧單與行車時數</h3>
+        <button type="button" class="pill-btn" onclick="closeModal('actualModal')">關閉</button>
+      </div>
+      <label class="sec-lbl" style="margin-top:0;">🚌 本月行車時數（小時，支援 136.5 或 136:30）</label>
+      <input type="text" id="actDriveIn" inputmode="decimal" placeholder="例如 136.5 或 136:30" oninput="previewActualModal()" />
+      <label class="sec-lbl">🧾 本月糧單薪金（未扣 MPF，$）</label>
+      <input type="number" id="actGrossIn" step="0.01" inputmode="decimal" placeholder="例如 28150" oninput="previewActualModal()" />
+
+      <button type="button" id="actMpfBtn" class="toggle-row" style="margin-top:10px;" onclick="toggleMpfInActual()">
+        <span><strong style="font-size:0.9em;">扣減 MPF (5%, 上限 $1,500)</strong><span style="display:block;font-size:0.74em;color:var(--text-muted);">一撳即時切換未扣／已扣 MPF 數值與性價比</span></span>
+        <div id="actMpfPill" class="sw-pill"><div class="sw-dot"></div></div>
+      </button>
+
+      <div id="actPrevBox" style="background:var(--bg-input); border:1px solid var(--border-strong); border-radius:11px; padding:10px 11px; margin:10px 0;">
+        <div class="stat-row" style="padding:3px 0;"><span>糧單薪金（未扣MPF）</span><strong id="apGross" class="tabular">--</strong></div>
+        <div class="stat-row" style="padding:3px 0;"><span>MPF 扣減 / 扣後實收</span><strong id="apNet" class="tabular" style="color:var(--amber);">--</strong></div>
+        <div class="stat-row" style="padding:3px 0;"><span id="apDiffLbl">與預計人工差額</span><strong id="apDiff" class="tabular">--</strong></div>
+        <div class="stat-row" style="padding:4px 0 0; border-bottom:none;"><strong id="apRateLbl">🔥 行車性價比（實際÷行車）</strong><strong id="apRate" class="tabular" style="font-size:1.08em; color:var(--emerald-bright);">--</strong></div>
+        <div id="apTotalRate" style="font-size:0.73em; color:var(--text-muted); margin-top:3px; text-align:right;"></div>
+      </div>
+
+      <div class="grid-2">
+        <button type="button" class="btn-full btn-red-soft" onclick="clearActualModal()">清除本月</button>
+        <button type="button" class="btn-full btn-em" onclick="saveActualModal()">✓ 儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shift Wake-Up Alarm & Calendar Export Modal -->
+  <div id="alarmModal" class="modal-bg center" onclick="if(event.target===this) closeModal('alarmModal')">
+    <div class="sheet" style="max-width:430px; border-color:var(--amber);">
+      <div class="sheet-head">
+        <h3 class="sheet-title" style="color:var(--amber);">⏰ 開工鬧鐘提醒小幫手</h3>
+        <button type="button" class="pill-btn" onclick="closeModal('alarmModal')">關閉</button>
+      </div>
+      <div style="font-size:0.78em; color:var(--text-sub); line-height:1.45; margin-bottom:9px;">
+        自動讀取已輸入嘅返工開工時間，提早指定時數幫你計好每日響鬧時間（例如 13:00 開工 → 11:00 響）。
+      </div>
+      <span class="sec-lbl" style="margin-top:0;">提早響鬧時間</span>
+      <div class="grid-3" style="margin-bottom:7px;">
+        <button type="button" id="al60" class="seg-btn" onclick="setAlarmLead(60)">提早 1 小時</button>
+        <button type="button" id="al90" class="seg-btn" onclick="setAlarmLead(90)">提早 1.5 小時</button>
+        <button type="button" id="al120" class="seg-btn" onclick="setAlarmLead(120)">提早 2 小時</button>
+        <button type="button" id="al150" class="seg-btn" onclick="setAlarmLead(150)">提早 2.5 小時</button>
+        <button type="button" id="al180" class="seg-btn" onclick="setAlarmLead(180)">提早 3 小時</button>
+        <input type="number" id="alCustIn" min="5" max="720" placeholder="自訂分鐘" style="padding:6px; font-size:0.82em; text-align:center;" oninput="setAlarmLeadCustom()" />
+      </div>
+      <div class="grid-2" style="margin-bottom:4px;">
+        <button type="button" id="alScope14" class="seg-btn active" onclick="setAlarmScope('next14')">未來 14 日更表</button>
+        <button type="button" id="alScopeMonth" class="seg-btn" onclick="setAlarmScope('month')">目前月份全部返工日</button>
+      </div>
+      <div id="alarmListWrap" class="alarm-list"></div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button type="button" class="btn-full btn-em" onclick="copyAlarmPrompt()">📋 複製鬧鐘指令（貼去 Gemini 直接較手機原生鬧鐘）</button>
+        <button type="button" class="btn-full btn-out" style="color:var(--sky); border-color:rgba(56,189,248,0.45);" onclick="exportAlarmICS()">📅 匯出 .ics 日曆提醒檔（匯入日曆自動彈響）</button>
+      </div>
+      <div style="font-size:0.72em; color:var(--text-muted); line-height:1.45; margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
+        💡 網頁 App 受手機系統權限限制，鎖屏時無法直接長響原生鬧鐘。要確保響到嘈醒你：<br/>
+        • <strong>最快：</strong>撳上面「複製鬧鐘指令」貼畀 Gemini，直接幫你較手機原生時鐘 App 鬧鐘。<br/>
+        • <strong>全自動：</strong>匯出 .ics 匯入日曆後，Android 可將日曆通知音設成長鈴聲（或用 MacroDroid 讀日曆開鬧鐘）；iPhone 可用「捷徑」讀日曆自動建鬧鐘。
+      </div>
     </div>
   </div>
 
@@ -1192,7 +1339,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.38)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.39)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1250,11 +1397,19 @@
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'dfklc_v1_last_version';
     const UI_PREFS_KEY = 'dfklc_v1_ui_prefs';
-    const APP_VERSION = '1.38';
+    const APP_VERSION = '1.39';
 
     const APP_CHANGELOG = [
       {
-        version: '1.38', date: '2026-12-27', tag: '最新版',
+        version: '1.39', date: '2026-12-28', tag: '最新版',
+        items: [
+          '新增每月「🚌 行車時數」及「🧾 糧單薪金（未扣 MPF）」對數功能：一撳 MPF 開關即時變扣減後實收、自動計預計差額及實際行車性價比（實際人工 ÷ 行車時數）',
+          '月結統計頁新增「🔮 預計人工 / 🧾 真實糧單」切換（本月／全年／課稅年度／CSV 同步適用），並加入年度總行車時數與平均行車性價比',
+          '新增「⏰ 開工鬧鐘提醒」小幫手：預設開工前 2 小時響（可自訂），自動計好每日鬧鐘時間並支援一鍵匯出 .ics 日曆提醒檔及複製清單貼去 Gemini 較原生鬧鐘'
+        ]
+      },
+      {
+        version: '1.38', date: '2026-12-27', tag: '歷史版本',
         items: [
           '月結統計頁新增左右掃切換功能：喺「本月」右推上個月、左拉下個月；「全年」及「課稅年度」亦支援左右掃切換上／下一個年度',
           '設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關'
@@ -1720,13 +1875,13 @@
           salaryHistory: [{ effectiveFrom: '2020-01', payMode: 'monthly', base: 0, div: 240, hourly: 0, mult: 1.5, daily: 0, dailyOt: 0 }],
           customOt: 0, adwOverride: 0, night: 0, overnight: 0, carA: 0, carB: 750, wrongDepot: 0, yellowPay: 0,
           masked: false, mpf: false, view: 'detail', theme: 'dark', font: 'md', lang: 'zh-Hant',
-          autoScrollToday: true, highlightToday: true, doubleBackExit: true, swipeMonth: true, autoMealTag: true, updateMode: 'daily', lastCheck: 0
+          autoScrollToday: true, highlightToday: true, doubleBackExit: true, swipeMonth: true, alarmLeadMins: 120, autoMealTag: true, updateMode: 'daily', lastCheck: 0
         },
-        records: {}, bonuses: {}
+        records: {}, bonuses: {}, actuals: {}
       };
     }
 
-    let S = defState(), curTab = 'schedule', statsScope = 'month', yrMode = 'recorded';
+    let S = defState(), curTab = 'schedule', statsScope = 'month', statsPaySrc = 'est', yrMode = 'recorded', alarmScope = 'next14';
     let stYear = new Date().getFullYear(), stTaxY = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear()-1;
     let multi = false, sel = new Set(), isBulk = false, editDate = null, draft = {};
     let smMode = 'monthly', smDiv = 240, wzMode = 'monthly', wzDiv = 240;
@@ -1828,12 +1983,14 @@
             ...d, ...p,
             cfg: { ...d.cfg, ...pCfg },
             records: p.records || {},
-            bonuses: p.bonuses || p.monthBonuses || {}
+            bonuses: p.bonuses || p.monthBonuses || {},
+            actuals: p.actuals || {}
           };
           if (typeof S.cfg.carA !== 'number') S.cfg.carA = Number(S.cfg.aRoute ?? 0);
           if (typeof S.cfg.carB !== 'number') S.cfg.carB = Number(S.cfg.bRoute ?? 750);
           if (S.cfg.font === 'xlarge' || S.cfg.font === 'xl') S.cfg.font = 'xl';
           if (typeof S.cfg.swipeMonth !== 'boolean') S.cfg.swipeMonth = true;
+        if (!Number.isFinite(Number(S.cfg.alarmLeadMins)) || Number(S.cfg.alarmLeadMins) <= 0) S.cfg.alarmLeadMins = 120;
         if (typeof S.cfg.autoMealTag !== 'boolean') S.cfg.autoMealTag = true;
           if (S.cfg.updateMode === 'weekly' || !S.cfg.updateMode) S.cfg.updateMode = 'daily';
           if (!Array.isArray(S.cfg.salaryHistory) || !S.cfg.salaryHistory.length) S.cfg.salaryHistory = d.cfg.salaryHistory;
@@ -1978,6 +2135,23 @@
       return { dt: 'normal', totalMins, netM, baseE, baseW, mealW, w, otP, alP, top: 0, sk: 0, delta: baseE + otP + alP };
     }
 
+    const calcMpf = (g) => (g >= 7100 ? Math.min(1500, g * 0.05) : 0);
+    function parseDriveHrs(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 0;
+      const hm = s.match(/^(\d+(?:\.\d+)?)\s*[:：小時hH]\s*(\d+(?:\.\d+)?)?/);
+      if (hm && /[:：小時hH]/.test(s)) {
+        const h = parseFloat(hm[1]) || 0;
+        const m = parseFloat(hm[2]) || 0;
+        return Math.max(0, h + m / 60);
+      }
+      const n = parseFloat(s);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    function fmtRate(v, unit = '/h') {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '--';
+      return S.cfg.masked ? `$****${unit}` : `$${v.toFixed(2)}${unit}`;
+    }
     function calcMonth(y, m) {
       const dm = dim(y,m), ym = mkYm(y,m), r = effRate(ym), isH = r.payMode === 'hourly', isD = r.payMode === 'daily';
       const bonus = Number(S.bonuses[ym]) || 0;
@@ -2007,8 +2181,18 @@
       const base = (isH || isD) ? baseE : Math.max(0, (Number(r.base||r.baseSalary)||0)-ulD);
       const allowAll = alP + top + bonus;
       const gross = Math.max(0, base + otP + allowAll + sk);
-      const mpf = gross >= 7100 ? Math.min(1500, gross * 0.05) : 0;
-      return { dm, isH, isD, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net:Math.max(0,gross-mpf), wd, rdC, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, nmC, dbC, stC, alC, slC, ulC };
+      const mpf = calcMpf(gross);
+      const net = Math.max(0, gross - mpf);
+      const act = (S.actuals && S.actuals[ym]) || {};
+      const driveHrs = Math.max(0, Number(act.driveHrs) || 0);
+      const actGross = Math.max(0, Number(act.grossPay) || 0);
+      const hasActPay = actGross > 0;
+      const actMpf = hasActPay ? calcMpf(actGross) : 0;
+      const actNet = hasActPay ? Math.max(0, actGross - actMpf) : 0;
+      const diffGross = hasActPay ? (actGross - gross) : null;
+      const diffNet = hasActPay ? (actNet - net) : null;
+      has = has || hasActPay || driveHrs > 0;
+      return { dm, isH, isD, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net, driveHrs, actGross, hasActPay, actMpf, actNet, diffGross, diffNet, wd, rdC, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, nmC, dbC, stC, alC, slC, ulC };
     }
 
     const origTxt = new WeakMap(), origPh = new WeakMap();
@@ -2089,6 +2273,39 @@
       document.getElementById('b400').classList.toggle('active', sm.bonus===400);
       document.getElementById('b500').classList.toggle('active', sm.bonus===500);
       document.getElementById('bCust').classList.toggle('active', sm.bonus>0 && sm.bonus!==400 && sm.bonus!==500);
+      const aBar = document.getElementById('actualBar');
+      const aTop = document.getElementById('actualBarTop');
+      const aSub = document.getElementById('actualBarSub');
+      if (aBar && aTop && aSub) {
+        const hasAnyAct = sm.hasActPay || sm.driveHrs > 0;
+        aBar.classList.toggle('has-val', hasAnyAct);
+        if (!hasAnyAct) {
+          aTop.innerHTML = '🧾 輸入本月糧單 / 行車時數（對數・睇性價比）';
+          aSub.classList.add('hidden');
+          aSub.innerHTML = '';
+        } else {
+          const payShown = cfg.mpf ? sm.actNet : sm.actGross;
+          const diffShown = cfg.mpf ? sm.diffNet : sm.diffGross;
+          const mpfTag = cfg.mpf ? '扣MPF' : '未扣MPF';
+          if (sm.hasActPay) {
+            const dCol = Math.abs(diffShown) < 0.005 ? 'var(--sky)' : (diffShown > 0 ? 'var(--emerald-bright)' : 'var(--coral)');
+            const dTxt = Math.abs(diffShown) < 0.005 ? '完全吻合' : `差 ${fmtMoney(diffShown, true)}`;
+            aTop.innerHTML = `<span>🧾 糧單(${mpfTag}) <strong class="tabular" style="color:var(--amber);">${fmtMoney(payShown)}</strong></span><span class="badge tabular" style="background:var(--bg-card);color:${dCol};border:1px solid ${dCol};">${dTxt}</span>`;
+          } else {
+            aTop.innerHTML = `<span>🚌 本月行車時數 <strong class="tabular" style="color:var(--sky);">${sm.driveHrs.toFixed(2)} 小時</strong></span><span style="font-size:0.86em;color:var(--text-muted);">未入糧單</span>`;
+          }
+          if (sm.driveHrs > 0) {
+            const basePay = sm.hasActPay ? payShown : (cfg.mpf ? sm.net : sm.gross);
+            const ratio = basePay / sm.driveHrs;
+            const prefix = sm.hasActPay ? '實際行車性價比' : '暫按預計行車時薪';
+            aSub.innerHTML = `<span>🚌 行車 ${sm.driveHrs.toFixed(2)}h</span><span>·</span><span style="color:var(--emerald-bright);">${prefix} <strong class="tabular">${fmtRate(ratio, '/行車h')}</strong></span>`;
+            aSub.classList.remove('hidden');
+          } else {
+            aSub.innerHTML = `<span style="color:var(--text-muted);">按右邊補填「行車時數」即自動計性價比 ($/行車小時)</span>`;
+            aSub.classList.remove('hidden');
+          }
+        }
+      }
 
       document.getElementById('multiBtn').classList.toggle('active', multi);
       document.getElementById('floatBulk').classList.toggle('show', multi && curTab==='schedule');
@@ -2233,12 +2450,96 @@
     }
 
     function renderStats(sm) {
+      const cfg = S.cfg;
       document.getElementById('scMonth').classList.toggle('active', statsScope==='month');
       document.getElementById('scYear').classList.toggle('active', statsScope==='year');
       document.getElementById('scTax').classList.toggle('active', statsScope==='tax');
+      document.getElementById('srcEstBtn').classList.toggle('active', statsPaySrc==='est');
+      document.getElementById('srcActBtn').classList.toggle('active', statsPaySrc==='actual');
       document.getElementById('statsMonthPanel').classList.toggle('hidden', statsScope!=='month');
       document.getElementById('statsYearPanel').classList.toggle('hidden', statsScope==='month');
-      document.getElementById('stDays').textContent = `${sm.wd} 日 · ${(sm.netM/60).toFixed(2)} 小時`;
+
+      // MPF quick toggle chip on stats page
+      const mpfChip = document.getElementById('stMpfChip');
+      if (mpfChip) {
+        mpfChip.textContent = cfg.mpf ? '☑ 已扣MPF' : '☐ 扣MPF';
+        mpfChip.classList.toggle('on', !!cfg.mpf);
+      }
+
+      // 1) 糧單對數與行車性價比 card
+      const totWorkHrs = sm.netM / 60;
+      const pctStr = (sm.driveHrs > 0 && totWorkHrs > 0) ? ` · 佔總工時 ${Math.min(100, (sm.driveHrs / totWorkHrs * 100)).toFixed(1)}%` : '';
+      document.getElementById('stDriveHrs').textContent = sm.driveHrs > 0 ? `${sm.driveHrs.toFixed(2)} 小時${pctStr}` : '未輸入（按右上輸入）';
+
+      const useMpf = !!cfg.mpf;
+      document.getElementById('stActPayLbl').textContent = useMpf ? '糧單實收（已扣MPF）' : '糧單薪金（未扣MPF）';
+      const actMpfRow = document.getElementById('stActMpfRow');
+      if (sm.hasActPay) {
+        const shownAct = useMpf ? sm.actNet : sm.actGross;
+        const altTxt = useMpf ? `（未扣 ${fmtMoney(sm.actGross)}）` : `（扣MPF後 ${fmtMoney(sm.actNet)}）`;
+        document.getElementById('stActPay').innerHTML = `${fmtMoney(shownAct)} <span style="font-size:0.78em;color:var(--text-muted);font-weight:700;">${altTxt}</span>`;
+        document.getElementById('stActMpf').textContent = '-' + fmtMoney(sm.actMpf);
+        actMpfRow.classList.remove('hidden');
+
+        const diffVal = useMpf ? sm.diffNet : sm.diffGross;
+        document.getElementById('stDiffLbl').textContent = useMpf ? '與預計實收差額（已扣MPF）' : '與預計總收入差額（未扣MPF）';
+        const dEl = document.getElementById('stDiff');
+        if (Math.abs(diffVal) < 0.005) {
+          dEl.textContent = '完全吻合 $0.00';
+          dEl.style.color = 'var(--sky)';
+        } else {
+          dEl.textContent = fmtMoney(diffVal, true);
+          dEl.style.color = diffVal > 0 ? 'var(--emerald-bright)' : 'var(--coral)';
+        }
+      } else {
+        document.getElementById('stActPay').textContent = '未輸入';
+        document.getElementById('stActMpf').textContent = '--';
+        actMpfRow.classList.add('hidden');
+        document.getElementById('stDiffLbl').textContent = '與預計人工差額';
+        const dEl = document.getElementById('stDiff');
+        dEl.textContent = '--';
+        dEl.style.color = 'var(--text-muted)';
+      }
+
+      // Driving efficiency ratio (respects statsPaySrc & MPF toggle; if actual chosen but missing, falls back gracefully)
+      const useRealForRatio = (statsPaySrc === 'actual' ? sm.hasActPay : sm.hasActPay);
+      const ratioBasePay = (statsPaySrc === 'actual' && sm.hasActPay)
+        ? (useMpf ? sm.actNet : sm.actGross)
+        : (statsPaySrc === 'est'
+          ? (useMpf ? sm.net : sm.gross)
+          : (useMpf ? sm.net : sm.gross));
+      const ratioSrcName = (statsPaySrc === 'actual' && sm.hasActPay)
+        ? (useMpf ? '真實實收' : '真實稅前')
+        : (statsPaySrc === 'est'
+          ? (useMpf ? '預計實收' : '預計稅前')
+          : (useMpf ? '暫按預計實收' : '暫按預計稅前'));
+      document.getElementById('stRatioLbl').textContent = `🔥 行車性價比（${ratioSrcName} ÷ 行車時數）`;
+      document.getElementById('stDriveRate').textContent = sm.driveHrs > 0 ? fmtRate(ratioBasePay / sm.driveHrs, '/行車h') : '請輸入行車時數';
+      document.getElementById('stRatioSub').textContent = totWorkHrs > 0
+        ? `參考：總工時均薪 ${fmtRate(ratioBasePay / totWorkHrs, '/總工時')}${sm.hasActPay && statsPaySrc === 'est' && sm.driveHrs > 0 ? ` · 真實糧單 ${fmtRate((useMpf ? sm.actNet : sm.actGross) / sm.driveHrs, '/行車h')}` : ''}`
+        : '尚未有工時紀錄';
+
+      // 2) 本月薪金明細 card (supports 預計 / 真實糧單 switching)
+      const useActNow = (statsPaySrc === 'actual' && sm.hasActPay);
+      const badge = document.getElementById('stSrcBadge');
+      const noActHint = document.getElementById('stNoActualHint');
+      if (statsPaySrc === 'actual') {
+        if (sm.hasActPay) {
+          badge.textContent = '🧾 真實糧單';
+          badge.className = 'badge b-emerald';
+          noActHint.classList.add('hidden');
+        } else {
+          badge.textContent = '未入糧單・暫用預計';
+          badge.className = 'badge b-amber';
+          noActHint.classList.remove('hidden');
+        }
+      } else {
+        badge.textContent = '🔮 預計人工';
+        badge.className = 'badge b-sky';
+        noActHint.classList.add('hidden');
+      }
+
+      document.getElementById('stDays').textContent = `${sm.wd} 日 · ${totWorkHrs.toFixed(2)} 小時`;
       document.getElementById('stBase').textContent = fmtMoney(sm.base);
       document.getElementById('stOt').textContent = fmtMoney(sm.otP, true);
       document.getElementById('stAllow').textContent = fmtMoney(sm.alP, true);
@@ -2246,8 +2547,14 @@
       document.getElementById('st713').textContent = fmtMoney(sm.top, true);
       document.getElementById('stSick').textContent = fmtMoney(sm.sk, true);
       document.getElementById('stAdw').textContent = fmtMoney(calcADW(mkDate(S.year,S.month,15))) + '/日';
-      document.getElementById('stMpf').textContent = '-' + fmtMoney(sm.mpf);
-      document.getElementById('stNet').textContent = fmtMoney(sm.net);
+
+      document.getElementById('stGrossRowLbl').textContent = useActNow ? '🧾 本月糧單薪金（未扣MPF）' : '本月預計總收入（未扣MPF）';
+      document.getElementById('stGross').textContent = fmtMoney(useActNow ? sm.actGross : sm.gross);
+      document.getElementById('stMpfRowLbl').textContent = useActNow ? '🧾 糧單 MPF 扣減' : '預計 MPF 扣減';
+      document.getElementById('stMpf').textContent = '-' + fmtMoney(useActNow ? sm.actMpf : sm.mpf);
+      document.getElementById('stNetRowLbl').textContent = useActNow ? '🧾 本月糧單實收（扣MPF後）' : '本月預計實收（扣MPF後）';
+      document.getElementById('stNet').textContent = fmtMoney(useActNow ? sm.actNet : sm.net);
+
       document.getElementById('cNight').textContent = `${sm.nC}/${sm.ovC}`;
       document.getElementById('cAB').textContent = `${sm.aC}/${sm.bC}`;
       document.getElementById('cWS').textContent = `${sm.wrC}/${sm.spC}`;
@@ -2268,18 +2575,60 @@
     }
 
     function renderYrStats() {
+      const useMpf = !!S.cfg.mpf;
       document.getElementById('stYrLabel').textContent = statsScope==='year' ? `${stYear}年` : `${stTaxY}/${String(stTaxY+1).slice(2)} 課稅年度`;
       document.getElementById('yrRecBtn').classList.toggle('active', yrMode==='recorded');
       document.getElementById('yrAllBtn').classList.toggle('active', yrMode==='all12');
-      let g=0, n=0, wd=0, nm=0, ot=0, al=0, h='';
+      let g=0, n=0, wd=0, nm=0, ot=0, al=0, dh=0, dhMonths=0, dhPaySum=0, actMonths=0, recMonths=0, h='';
       getScopeMonths().forEach(({y,m}) => {
         const s = calcMonth(y,m), inc = yrMode==='all12' || s.has;
-        if (inc) { g+=s.gross; n+=s.net; wd+=s.wd; nm+=s.netM; ot+=s.otP; al+=s.allowAll; }
-        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h · ${(s.isH||s.isD)?`${s.w.toFixed(1)}h OT`:`${s.w.toFixed(1)}水`}</div></div><strong class="tabular" style="color:var(--emerald-bright);">${inc?fmtMoney(s.gross):'$0.00'} ›</strong></button>`;
+        const useAct = (statsPaySrc === 'actual' && s.hasActPay);
+        const mGross = useAct ? s.actGross : s.gross;
+        const mNet = useAct ? s.actNet : s.net;
+        if (inc) {
+          g += mGross; n += mNet; wd += s.wd; nm += s.netM; ot += s.otP; al += s.allowAll;
+          if (s.has) recMonths++;
+          if (useAct) actMonths++;
+          if (s.driveHrs > 0) {
+            dh += s.driveHrs;
+            dhMonths++;
+            dhPaySum += (useMpf ? mNet : mGross);
+          }
+        }
+        const srcTag = statsPaySrc === 'actual'
+          ? (s.hasActPay
+            ? `<span class="badge b-emerald" style="margin-left:5px;padding:1px 5px;font-size:0.68em;">實</span>`
+            : (inc ? `<span class="badge b-slate" style="margin-left:5px;padding:1px 5px;font-size:0.68em;">估</span>` : ''))
+          : '';
+        const dhPart = s.driveHrs > 0 ? ` · 行車${s.driveHrs.toFixed(1)}h (${fmtRate((useMpf ? mNet : mGross) / s.driveHrs, '/h')})` : '';
+        const diffPart = (useAct && s.diffGross !== null)
+          ? (() => {
+              const dv = useMpf ? s.diffNet : s.diffGross;
+              const col = Math.abs(dv) < 0.005 ? 'var(--sky)' : (dv > 0 ? 'var(--emerald-bright)' : 'var(--coral)');
+              return `<div style="font-size:0.72em;color:${col};font-weight:800;">差 ${fmtMoney(dv, true)}</div>`;
+            })()
+          : '';
+        const rowAmt = useMpf ? mNet : mGross;
+        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月${srcTag}</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h · ${(s.isH||s.isD)?`${s.w.toFixed(1)}h OT`:`${s.w.toFixed(1)}水`}${dhPart}</div></div><div style="text-align:right;"><strong class="tabular" style="color:var(--emerald-bright);">${inc?fmtMoney(rowAmt):'$0.00'} ›</strong>${diffPart}</div></button>`;
       });
+
+      const noteEl = document.getElementById('yrSrcNote');
+      if (statsPaySrc === 'actual') {
+        noteEl.textContent = actMonths > 0
+          ? `🧾 真實糧單模式：已入糧單 ${actMonths} 個月（其餘月份暫以預計人工補齊；下方列表顯示${useMpf ? '已扣MPF實收' : '未扣MPF總額'}）`
+          : `🧾 真實糧單模式：本年度尚未輸入任何糧單，暫按預計人工顯示（點選月份進入即可補填糧單）`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      document.getElementById('yrGrossLbl').textContent = statsPaySrc === 'actual' ? '年度總收入（稅前・優先真實糧單）' : '年度總收入（稅前・預計）';
+      document.getElementById('yrNetLbl').textContent = statsPaySrc === 'actual' ? '年度實收（扣MPF後・優先真實糧單）' : '年度實收（扣MPF後・預計）';
       document.getElementById('yrGross').textContent = fmtMoney(g);
       document.getElementById('yrNet').textContent = fmtMoney(n);
       document.getElementById('yrDH').textContent = `${wd} 日 · ${(nm/60).toFixed(1)}h`;
+      document.getElementById('yrDriveHrs').textContent = dh > 0 ? `${dh.toFixed(1)} 小時（已填 ${dhMonths} 個月）` : '未輸入';
+      document.getElementById('yrDriveRateLbl').textContent = `🔥 平均行車性價比（${useMpf ? '實收' : '稅前'} ÷ 行車時數）`;
+      document.getElementById('yrDriveRate').textContent = dh > 0 ? fmtRate(dhPaySum / dh, '/行車h') : '--';
       document.getElementById('yrOtA').textContent = `${fmtMoney(ot,true)} / ${fmtMoney(al,true)}`;
       document.getElementById('yrList').innerHTML = h;
     }
@@ -2407,7 +2756,226 @@
     function saveBonusModal() { setBonus(Math.max(0,parseFloat(document.getElementById('bonusIn').value)||0)); closeModal('bonusModal'); }
     function setStatsScope(s) { statsScope=s; render(); }
     function changeStatsYear(d) { if(statsScope==='year') stYear+=d; else stTaxY+=d; render(); }
+    function setStatsPaySrc(src) { statsPaySrc = src; render(); }
     function setYrMode(m) { yrMode=m; render(); }
+
+    // Monthly Actual Payslip & Driving Hours Modal
+    function openActualModal() {
+      const ym = mkYm(S.year, S.month);
+      const act = (S.actuals && S.actuals[ym]) || {};
+      document.getElementById('actModalTitle').textContent = `🧾 ${S.year}年${S.month}月 糧單與行車時數`;
+      document.getElementById('actDriveIn').value = act.driveHrs > 0 ? String(act.driveHrs) : '';
+      document.getElementById('actGrossIn').value = act.grossPay > 0 ? String(act.grossPay) : '';
+      previewActualModal();
+      openModal('actualModal');
+    }
+    function toggleMpfInActual() {
+      S.cfg.mpf = !S.cfg.mpf;
+      save();
+      render();
+      previewActualModal();
+    }
+    function previewActualModal() {
+      const sm = calcMonth(S.year, S.month);
+      const dh = parseDriveHrs(document.getElementById('actDriveIn').value);
+      const ag = Math.max(0, parseFloat(document.getElementById('actGrossIn').value) || 0);
+      const useMpf = !!S.cfg.mpf;
+      document.getElementById('actMpfBtn').classList.toggle('active', useMpf);
+      document.getElementById('actMpfPill').classList.toggle('on', useMpf);
+
+      const aMpf = ag > 0 ? calcMpf(ag) : 0;
+      const aNet = ag > 0 ? Math.max(0, ag - aMpf) : 0;
+      document.getElementById('apGross').textContent = ag > 0 ? fmtMoney(ag) : '--';
+      document.getElementById('apNet').textContent = ag > 0 ? `-${fmtMoney(aMpf)} → ${fmtMoney(aNet)}` : '--';
+
+      const diffEl = document.getElementById('apDiff');
+      if (ag > 0) {
+        const dv = useMpf ? (aNet - sm.net) : (ag - sm.gross);
+        document.getElementById('apDiffLbl').textContent = useMpf ? '與預計實收差額（扣MPF後）' : '與預計總收入差額（未扣MPF）';
+        if (Math.abs(dv) < 0.005) {
+          diffEl.textContent = '完全吻合 $0.00';
+          diffEl.style.color = 'var(--sky)';
+        } else {
+          diffEl.textContent = fmtMoney(dv, true);
+          diffEl.style.color = dv > 0 ? 'var(--emerald-bright)' : 'var(--coral)';
+        }
+      } else {
+        document.getElementById('apDiffLbl').textContent = '與預計人工差額';
+        diffEl.textContent = '--';
+        diffEl.style.color = 'var(--text-muted)';
+      }
+
+      const payForRate = ag > 0 ? (useMpf ? aNet : ag) : (useMpf ? sm.net : sm.gross);
+      const ratePrefix = ag > 0 ? (useMpf ? '實際實收' : '實際稅前') : (useMpf ? '暫按預計實收' : '暫按預計稅前');
+      document.getElementById('apRateLbl').textContent = `🔥 行車性價比（${ratePrefix} ÷ 行車）`;
+      document.getElementById('apRate').textContent = dh > 0 ? fmtRate(payForRate / dh, '/行車h') : '--';
+      const totHrs = sm.netM / 60;
+      document.getElementById('apTotalRate').textContent = totHrs > 0
+        ? `參考：本月總工時 ${totHrs.toFixed(2)}h · 平均 ${fmtRate(payForRate / totHrs, '/總工時')}`
+        : '';
+      applyLang();
+    }
+    function saveActualModal() {
+      const ym = mkYm(S.year, S.month);
+      const dh = parseDriveHrs(document.getElementById('actDriveIn').value);
+      const ag = Math.max(0, parseFloat(document.getElementById('actGrossIn').value) || 0);
+      if (!S.actuals) S.actuals = {};
+      if (dh <= 0 && ag <= 0) {
+        delete S.actuals[ym];
+        toast('已清除本月糧單與行車時數');
+      } else {
+        S.actuals[ym] = { driveHrs: Math.round(dh * 100) / 100, grossPay: Math.round(ag * 100) / 100 };
+        toast(`已儲存 ${S.year}年${S.month}月 糧單與行車時數`);
+      }
+      save(); render(); closeModal('actualModal');
+    }
+    function clearActualModal() {
+      const ym = mkYm(S.year, S.month);
+      if (S.actuals) delete S.actuals[ym];
+      save(); render(); closeModal('actualModal');
+      toast('已清除本月糧單與行車時數');
+    }
+
+    // Shift Wake-Up Alarm & .ics Calendar Reminder Helper
+    function openAlarmModal() {
+      renderAlarmModal();
+      openModal('alarmModal');
+    }
+    function setAlarmLead(mins) {
+      S.cfg.alarmLeadMins = Math.max(5, Math.min(720, Math.round(Number(mins) || 120)));
+      save();
+      renderAlarmModal();
+    }
+    function setAlarmLeadCustom() {
+      const v = parseInt(document.getElementById('alCustIn').value, 10);
+      if (Number.isFinite(v) && v >= 5 && v <= 720) {
+        S.cfg.alarmLeadMins = v;
+        save();
+        renderAlarmModal(true);
+      }
+    }
+    function setAlarmScope(sc) {
+      alarmScope = sc;
+      renderAlarmModal();
+    }
+    function collectAlarmEntries() {
+      const lead = Math.max(5, Math.min(720, Number(S.cfg.alarmLeadMins) || 120));
+      const keys = [];
+      if (alarmScope === 'month') {
+        const dm = dim(S.year, S.month);
+        for (let d = 1; d <= dm; d++) keys.push(mkDate(S.year, S.month, d));
+      } else {
+        const base = new Date();
+        for (let i = 0; i < 14; i++) {
+          const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+          keys.push(mkDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()));
+        }
+      }
+      const list = [];
+      keys.forEach(k => {
+        const rec = S.records[k];
+        if (!rec || rec.dayType !== 'normal') return;
+        const stRaw = rec.shiftType === 'split' ? (rec.start1 || rec.start || '') : (rec.start || '');
+        const stMin = toMin(stRaw);
+        if (stMin === null) return;
+        const [y, m, d] = k.split('-').map(Number);
+        const startDt = new Date(y, m - 1, d, Math.floor(stMin / 60), stMin % 60, 0);
+        const alarmDt = new Date(startDt.getTime() - lead * 60000);
+        const prevDay = alarmDt.getDate() !== startDt.getDate() || alarmDt.getMonth() !== startDt.getMonth();
+        list.push({
+          dateKey: k,
+          wk: WK[startDt.getDay()],
+          startDt,
+          alarmDt,
+          prevDay,
+          startStr: fmtColon(stRaw),
+          alarmStr: `${pad(alarmDt.getHours())}:${pad(alarmDt.getMinutes())}`,
+          alarmDateStr: `${alarmDt.getMonth() + 1}月${alarmDt.getDate()}日`,
+          shiftDateStr: `${m}月${d}日`,
+          note: (rec.note || '').trim(),
+          lead
+        });
+      });
+      return list;
+    }
+    function renderAlarmModal(skipCustReset = false) {
+      const lead = Number(S.cfg.alarmLeadMins) || 120;
+      [60, 90, 120, 150, 180].forEach(v => document.getElementById('al' + v)?.classList.toggle('active', lead === v));
+      if (!skipCustReset) {
+        const ci = document.getElementById('alCustIn');
+        if (ci) ci.value = [60, 90, 120, 150, 180].includes(lead) ? '' : String(lead);
+      }
+      document.getElementById('alScope14').classList.toggle('active', alarmScope === 'next14');
+      document.getElementById('alScopeMonth').classList.toggle('active', alarmScope === 'month');
+      document.getElementById('alScopeMonth').textContent = `${S.year}年${S.month}月 全部返工日`;
+
+      const list = collectAlarmEntries();
+      const wrap = document.getElementById('alarmListWrap');
+      if (!list.length) {
+        wrap.innerHTML = `<div style="text-align:center; padding:18px 10px; color:var(--text-muted); font-size:0.84em;">此範圍暫時未有已輸入開工時間嘅返工更表</div>`;
+      } else {
+        wrap.innerHTML = list.map(it => {
+          const noteTxt = it.note ? ` · ${esc(it.note)}` : '';
+          const dayNote = it.prevDay ? `前一日 ${it.alarmStr}` : it.alarmStr;
+          return `<div class="alarm-row"><div style="min-width:0;flex:1;"><strong class="tabular">${it.shiftDateStr} (週${it.wk})${noteTxt}</strong><div style="font-size:0.75em;color:var(--text-muted);">開工 ${it.startStr}（提早 ${it.lead >= 60 && it.lead % 60 === 0 ? (it.lead/60)+'小時' : it.lead+'分鐘'}）</div></div><span class="alarm-time-pill tabular">⏰ ${dayNote}</span></div>`;
+        }).join('');
+      }
+      applyLang();
+    }
+    function copyAlarmPrompt() {
+      const list = collectAlarmEntries();
+      if (!list.length) { toast('暫時冇返工更表可以複製'); return; }
+      const lines = ['請幫我喺手機時鐘較以下開工鬧鐘：'];
+      list.forEach(it => {
+        const tag = it.note ? `${it.note} ${it.startStr}開工` : `${it.startStr}開工`;
+        lines.push(`- ${it.alarmDateStr} ${it.alarmStr}（${tag}）`);
+      });
+      const txt = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast(`已複製 ${list.length} 個鬧鐘指令，直接貼去 Gemini 即較`)).catch(() => fallbackCopyText(txt, list.length));
+      } else {
+        fallbackCopyText(txt, list.length);
+      }
+    }
+    function fallbackCopyText(txt, cnt) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        toast(`已複製 ${cnt} 個鬧鐘指令，直接貼去 Gemini 即較`);
+      } catch (e) { toast('無法自動複製，請手動記低時間'); }
+    }
+    function exportAlarmICS() {
+      const list = collectAlarmEntries();
+      if (!list.length) { toast('暫時冇返工更表可以匯出'); return; }
+      const fmtIcs = (dt) => `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      const nowStamp = fmtIcs(new Date());
+      const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DongfangKLC//ShiftAlarm//ZH', 'CALSCALE:GREGORIAN'];
+      list.forEach((it, idx) => {
+        const endDt = new Date(it.startDt.getTime() + 60 * 60000);
+        const summary = it.note ? `🚌 開工 ${it.note} (${it.startStr})` : `🚌 開工 (${it.startStr})`;
+        out.push(
+          'BEGIN:VEVENT',
+          `UID:klc-shift-${it.dateKey}-${idx}@buslo4`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART:${fmtIcs(it.startDt)}`,
+          `DTEND:${fmtIcs(endDt)}`,
+          `SUMMARY:${summary}`,
+          `DESCRIPTION:提早 ${it.lead} 分鐘提醒（鬧鐘時間 ${it.alarmDateStr} ${it.alarmStr}）`,
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${summary} 準備起身！`,
+          `TRIGGER:-PT${it.lead}M`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      });
+      out.push('END:VCALENDAR');
+      const fn = `${isDongfangFilePrefix()}_alarms_${alarmScope === 'month' ? mkYm(S.year, S.month) : 'next14'}.ics`;
+      downloadBlob(out.join('\r\n'), fn, 'text/calendar;charset=utf-8');
+      toast(`已匯出 ${list.length} 日開工提醒 (.ics)，點開檔案即可匯入日曆`);
+    }
+    function isDongfangFilePrefix() { return APP_VERSION >= '1.38' && document.title.includes('東方KLC') ? 'DongfangKLC' : 'KLC_SimBusLo'; }
     function saveAllowCfg() {
       S.cfg.adwOverride = Math.max(0, +document.getElementById('cfgAdwOverride').value || 0);
       S.cfg.customOt = Math.max(0, +document.getElementById('cfgCustOt').value || 0);
@@ -3047,7 +3615,7 @@
       rd.onload = () => {
         try {
           const p = JSON.parse(rd.result), d = defState();
-          S = { ...d, ...p, cfg: { ...d.cfg, ...(p.cfg||p.config||{}) }, records: p.records||{}, bonuses: p.bonuses||p.monthBonuses||{} };
+          S = { ...d, ...p, cfg: { ...d.cfg, ...(p.cfg||p.config||{}) }, records: p.records||{}, bonuses: p.bonuses||p.monthBonuses||{}, actuals: p.actuals||{} };
           if (S.cfg.updateMode === 'weekly' || !S.cfg.updateMode) S.cfg.updateMode = 'daily';
           const recCount = migrate(S.records);
           save(); render();
@@ -3057,9 +3625,14 @@
       rd.readAsText(f);
     }
     function exportCSV(scope) {
-      const rows = [['年份','月份','出勤日數','總工時','基本工資','超時補水','津貼/713/獎金','總收入','MPF','實收']];
+      const rows = [['年份','月份','出勤日數','總工時','行車時數','預計基本工資','預計超時補水','預計津貼/713/獎金','預計稅前','預計MPF','預計實收','糧單薪金(未扣MPF)','糧單MPF','糧單實收','差額(未扣MPF)','實際行車性價比($/行車h)']];
       const list = scope==='month' ? [{y:S.year,m:S.month}] : getScopeMonths();
-      list.forEach(({y,m}) => { const s=calcMonth(y,m); rows.push([y,m,s.wd,(s.netM/60).toFixed(2),s.base.toFixed(2),s.otP.toFixed(2),s.allowAll.toFixed(2),s.gross.toFixed(2),s.mpf.toFixed(2),s.net.toFixed(2)]); });
+      list.forEach(({y,m}) => {
+        const s = calcMonth(y,m);
+        const payRef = s.hasActPay ? (S.cfg.mpf ? s.actNet : s.actGross) : (S.cfg.mpf ? s.net : s.gross);
+        const rateStr = s.driveHrs > 0 ? (payRef / s.driveHrs).toFixed(2) : '';
+        rows.push([y,m,s.wd,(s.netM/60).toFixed(2),s.driveHrs>0?s.driveHrs.toFixed(2):'',s.base.toFixed(2),s.otP.toFixed(2),s.allowAll.toFixed(2),s.gross.toFixed(2),s.mpf.toFixed(2),s.net.toFixed(2),s.hasActPay?s.actGross.toFixed(2):'',s.hasActPay?s.actMpf.toFixed(2):'',s.hasActPay?s.actNet.toFixed(2):'',s.diffGross!==null?s.diffGross.toFixed(2):'',rateStr]);
+      });
       downloadBlob('\uFEFF' + rows.map(r=>r.join(',')).join('\n'), `DongfangKLC_${scope}_${todayStr()}.csv`, 'text/csv;charset=utf-8');
       toast('已匯出 CSV');
     }
@@ -3070,7 +3643,7 @@
       try { history.pushState({g:1}, ''); } catch(e) {}
       window.addEventListener('popstate', () => {
         if (!S.cfg.doubleBackExit) return;
-        for (const id of ['rosterSyncModal','dutyPickerModal','dayModal','ymModal','salaryModal','bonusModal','resetModal','updModal','chgModal','vhModal','guideModal']) {
+        for (const id of ['rosterSyncModal','dutyPickerModal','dayModal','ymModal','salaryModal','actualModal','alarmModal','bonusModal','resetModal','updModal','chgModal','vhModal','guideModal']) {
           if (document.getElementById(id)?.classList.contains('open')) {
             if (id==='resetModal') closeResetModal(); else if (id==='chgModal') closeChgModal(); else closeModal(id);
             try { history.pushState({g:1}, ''); } catch(e) {}
