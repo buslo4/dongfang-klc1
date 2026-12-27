@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="東方KLC" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.39" />
+  <meta name="app-version" content="1.40" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>東方KLC (v1.39)</title>
-  <script type="application/json" id="app-changelog-data">{"version": "1.39", "date": "2026-12-28", "items": ["新增每月「🚌 行車時數」及「🧾 糧單薪金（未扣 MPF）」紀錄：支援一撳 MPF 開關即時換算扣減後實收、自動對比預計人工差額，並計算實際行車性價比（實際人工 ÷ 行車時數）", "月結統計頁新增「🔮 預計人工 / 🧾 真實糧單」切換（本月、全年 1-12月、課稅年度 4-3月及 CSV 匯出同步適用），並內置 MPF 快捷切換與年度平均行車性價比統計", "新增「⏰ 開工鬧鐘提醒」小幫手：可自訂開工前響鬧時間（預設提早 2 小時），自動換算未來返工日鬧鐘時間，支援一鍵匯出 .ics 日曆提醒檔及複製鬧鐘清單（可直接貼去 Gemini 幫你較手機原生鬧鐘）"]}</script>
+  <title>東方KLC (v1.40)</title>
+  <script type="application/json" id="app-changelog-data">{"version": "1.40", "date": "2026-12-28", "items": ["修正「⏰ 鬧鐘」及設定頁「⏰ 開工鬧鐘提醒設定與匯出 (.ics)」按鈕撳落去無反應嘅程式錯誤（修復時間轉換函式名稱筆誤）", "優化手機瀏覽器下載 .ics 日曆提醒檔與備份檔之相容性，確保一撳即順利下載匯出"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -668,7 +668,7 @@
         <div class="bus-badge" aria-hidden="true" style="padding:0;overflow:hidden;border:1.5px solid rgba(251,191,36,0.55);background:#041a14;"><img src="data:image/png;base64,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" alt="東方KLC" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
         <div style="min-width:0;">
           <h1 class="brand-title">東方KLC</h1>
-          <p class="brand-sub">東方KLC × 東方筆記 (v1.39)</p>
+          <p class="brand-sub">東方KLC × 東方筆記 (v1.40)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -944,7 +944,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.39</span>
+          <span class="badge b-emerald tabular">v1.40</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:4px;">離線鎖版：檢查中...</div>
@@ -1203,7 +1203,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.39)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 東方KLC (v1.40)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1339,7 +1339,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.39)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.40)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1397,11 +1397,18 @@
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'dfklc_v1_last_version';
     const UI_PREFS_KEY = 'dfklc_v1_ui_prefs';
-    const APP_VERSION = '1.39';
+    const APP_VERSION = '1.40';
 
     const APP_CHANGELOG = [
       {
-        version: '1.39', date: '2026-12-28', tag: '最新版',
+        version: '1.40', date: '2026-12-28', tag: '最新版',
+        items: [
+          '修正「⏰ 鬧鐘」及設定頁「⏰ 開工鬧鐘提醒設定與匯出 (.ics)」撳落去無反應嘅程式錯誤',
+          '優化手機瀏覽器下載 .ics 日曆提醒檔與備份檔之相容性'
+        ]
+      },
+      {
+        version: '1.39', date: '2026-12-28', tag: '歷史版本',
         items: [
           '新增每月「🚌 行車時數」及「🧾 糧單薪金（未扣 MPF）」對數功能：一撳 MPF 開關即時變扣減後實收、自動計預計差額及實際行車性價比（實際人工 ÷ 行車時數）',
           '月結統計頁新增「🔮 預計人工 / 🧾 真實糧單」切換（本月／全年／課稅年度／CSV 同步適用），並加入年度總行車時數與平均行車性價比',
@@ -2876,7 +2883,7 @@
         const rec = S.records[k];
         if (!rec || rec.dayType !== 'normal') return;
         const stRaw = rec.shiftType === 'split' ? (rec.start1 || rec.start || '') : (rec.start || '');
-        const stMin = toMin(stRaw);
+        const stMin = toMins(stRaw);
         if (stMin === null) return;
         const [y, m, d] = k.split('-').map(Number);
         const startDt = new Date(y, m - 1, d, Math.floor(stMin / 60), stMin % 60, 0);
@@ -2889,7 +2896,7 @@
           alarmDt,
           prevDay,
           startStr: fmtColon(stRaw),
-          alarmStr: `${pad(alarmDt.getHours())}:${pad(alarmDt.getMinutes())}`,
+          alarmStr: `${pad2(alarmDt.getHours())}:${pad2(alarmDt.getMinutes())}`,
           alarmDateStr: `${alarmDt.getMonth() + 1}月${alarmDt.getDate()}日`,
           shiftDateStr: `${m}月${d}日`,
           note: (rec.note || '').trim(),
@@ -2948,7 +2955,7 @@
     function exportAlarmICS() {
       const list = collectAlarmEntries();
       if (!list.length) { toast('暫時冇返工更表可以匯出'); return; }
-      const fmtIcs = (dt) => `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      const fmtIcs = (dt) => `${dt.getFullYear()}${pad2(dt.getMonth()+1)}${pad2(dt.getDate())}T${pad2(dt.getHours())}${pad2(dt.getMinutes())}00`;
       const nowStamp = fmtIcs(new Date());
       const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DongfangKLC//ShiftAlarm//ZH', 'CALSCALE:GREGORIAN'];
       list.forEach((it, idx) => {
@@ -2975,7 +2982,7 @@
       downloadBlob(out.join('\r\n'), fn, 'text/calendar;charset=utf-8');
       toast(`已匯出 ${list.length} 日開工提醒 (.ics)，點開檔案即可匯入日曆`);
     }
-    function isDongfangFilePrefix() { return APP_VERSION >= '1.38' && document.title.includes('東方KLC') ? 'DongfangKLC' : 'KLC_SimBusLo'; }
+    function isDongfangFilePrefix() { return document.title.includes('東方KLC') ? 'DongfangKLC' : 'KLC_SimBusLo'; }
     function saveAllowCfg() {
       S.cfg.adwOverride = Math.max(0, +document.getElementById('cfgAdwOverride').value || 0);
       S.cfg.customOt = Math.max(0, +document.getElementById('cfgCustOt').value || 0);
@@ -3600,9 +3607,17 @@
     // Export / Import
     function downloadBlob(content, name, type) {
       try {
+        const url = URL.createObjectURL(new Blob([content], { type }));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([content], { type }));
-        a.download = name; a.click();
+        a.href = url;
+        a.download = name;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { document.body.removeChild(a); } catch(e) {}
+          try { URL.revokeObjectURL(url); } catch(e) {}
+        }, 1500);
       } catch(e) { toast('目前環境不支援下載'); }
     }
     function exportJSON() {
